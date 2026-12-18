@@ -1,5 +1,5 @@
 -- VesperUI :: Components/Keybind.lua
--- Liquid Glass Bento Keybind card with interactive frosted keycap pill & Toggle / Hold / Always modes.
+-- Midnight Slate Bento Keybind card with interactive frosted keycap pill & Toggle / Hold / Always modes.
 
 local Services = require(script.Parent.Parent.Core.Services)
 local Creator = require(script.Parent.Parent.Core.Creator)

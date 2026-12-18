@@ -13,10 +13,9 @@ local VesperUI = require(ReplicatedStorage:WaitForChild("VesperUI"))
 local Window = VesperUI:CreateWindow({
 	Name = "Vesper",
 	Invite = "discord.gg/vesper",
-	Version = "v3.0.0",
+	Version = "v3.1.0",
 	Tier = "Premium",
 	Plan = "Lifetime",
-	Icon = "moon",
 	Theme = "Midnight", -- Midnight | Obsidian | Emerald | Rosewood | Amber | Alabaster
 	Bind = Enum.KeyCode.RightControl,
 	ShowSearch = true,
@@ -201,8 +200,8 @@ BindSec:CreateBind({
 	Flag = "QuickPauseBind",
 })
 
--- Tab 4: Configs / Settings (1-line builder)
-VesperUI:AttachSettingsTab(Window, "VesperDemo_Configs")
+-- Note: The default `Configs` tab (Theme, Accent Color, UI Transparency, UI Scale,
+-- Keybind, Compact Sidebar, Minimize to Logo, Presets & Unload) is automatically built-in!
 
 -- Focus Events tab on startup
 Window:SelectTab(Events)

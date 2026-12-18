@@ -1,5 +1,5 @@
 -- VesperUI :: Systems/Notification.lua
--- Liquid Glass floating toast pills with circular status badge & hairline bottom progress bar.
+-- Midnight Slate floating toast pills with circular status badge & hairline bottom progress bar.
 
 local Creator = require(script.Parent.Parent.Core.Creator)
 local Animator = require(script.Parent.Parent.Core.Animator)

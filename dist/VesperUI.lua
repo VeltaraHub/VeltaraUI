@@ -1,5 +1,5 @@
 --[[
-    VesperUI v3.0.0 — Midnight Slate Bento Dashboard Roblox UI Library
+    VesperUI v3.1.0 — Midnight Slate Bento Dashboard Roblox UI Library
     Built automatically from modular source (`src/`) via `scripts/build.py`.
     Supports Roblox Studio (LocalScript / ModuleScript) & standalone environments.
 ]]
@@ -250,7 +250,7 @@ end
 -- === Module: Components/ColorPicker ===
 __VESPER_MODULES["Components/ColorPicker"] = function()
 	-- VesperUI :: Components/ColorPicker.lua
-	-- Liquid Glass Bento Color Studio matching Concept 4:
+	-- Midnight Slate Bento Color Studio matching Concept 4:
 	-- Top title + editable #HEX pill with live circular dot, full rounded 2D Saturation/Value canvas,
 	-- horizontal full-spectrum rainbow Hue slider bar, optional Alpha slider, and collapsible drawer.
 
@@ -791,7 +791,7 @@ end
 -- === Module: Components/Dropdown ===
 __VESPER_MODULES["Components/Dropdown"] = function()
 	-- VesperUI :: Components/Dropdown.lua
-	-- Liquid Glass Bento Dropdown with crisp select box, soft accent-highlighted active rows,
+	-- Midnight Slate Bento Dropdown with crisp select box, soft accent-highlighted active rows,
 	-- pure-vector cobalt checkmarks, single/multi-select, live search, and Refresh().
 
 	local Creator = __vesper_require("Core/Creator")
@@ -1308,7 +1308,7 @@ end
 -- === Module: Components/Input ===
 __VESPER_MODULES["Components/Input"] = function()
 	-- VesperUI :: Components/Input.lua
-	-- Liquid Glass Bento text input card with crisp rounded input box, cobalt focus glow, and numeric filter.
+	-- Midnight Slate Bento text input card with crisp rounded input box, cobalt focus glow, and numeric filter.
 
 	local Creator = __vesper_require("Core/Creator")
 	local Animator = __vesper_require("Core/Animator")
@@ -1536,7 +1536,7 @@ end
 -- === Module: Components/Keybind ===
 __VESPER_MODULES["Components/Keybind"] = function()
 	-- VesperUI :: Components/Keybind.lua
-	-- Liquid Glass Bento Keybind card with interactive frosted keycap pill & Toggle / Hold / Always modes.
+	-- Midnight Slate Bento Keybind card with interactive frosted keycap pill & Toggle / Hold / Always modes.
 
 	local Services = __vesper_require("Core/Services")
 	local Creator = __vesper_require("Core/Creator")
@@ -3279,11 +3279,12 @@ end
 -- === Module: Components/Window ===
 __VESPER_MODULES["Components/Window"] = function()
 	-- VesperUI :: Components/Window.lua
-	-- Midnight Slate Pro Dashboard matching reference:
-	--   • 44px pipe-separated topbar (Logo + Title | SubTitle/Invite | Version, expandable search, collapse, close)
-	--   • Collapsible left sidebar with tier/user header, gliding Arctic Sky Blue active indicator, & dotted divider grip
-	--   • 2-column Bento Section Card workspace + subtle bottom-right resize handle
-	--   • Full feature set: CreateHomeTab, auto-save ConfigurationSaving, Notifications, Dialogs, MobileToggle
+	-- VesperUI v3.1 Midnight Slate Bento Dashboard:
+	--   • Official Logo B (Geometric V + Evening Star) in topbar & compact square minimize box (56x56)
+	--   • +20% generous desktop layout (912x588 default, responsive auto-scaling on small/mobile viewports)
+	--   • Pipe-separated topbar (Logo + Title | Invite | Version + expandable search, minimize-to-logo, close)
+	--   • Collapsible sidebar with Tier/Plan header, gliding sky-blue indicator, & 6-dot collapse grip
+	--   • Built-in default Configs tab (always pinned at bottom of sidebar: Theme, Accent, Transparency, Scale, Presets, Unload)
 
 	local Services = __vesper_require("Core/Services")
 	local Creator = __vesper_require("Core/Creator")
@@ -3317,9 +3318,11 @@ __VESPER_MODULES["Components/Window"] = function()
 		MinSize: Vector2?,
 		SidebarWidth: number?,
 		Theme: string?,
+		Transparency: number?,
 		ToggleKey: Enum.KeyCode?,
 		ShowSearch: boolean?,
 		ShowMobileToggle: boolean?,
+		DefaultConfigsTab: boolean?,
 		Resizable: boolean?,
 		ConfigurationSaving: {
 			Enabled: boolean?,
@@ -3328,8 +3331,8 @@ __VESPER_MODULES["Components/Window"] = function()
 		}?,
 	}
 
-	local TOPBAR_HEIGHT = 44
-	local COLLAPSED_SIDEBAR_WIDTH = 54
+	local TOPBAR_HEIGHT = 48
+	local COLLAPSED_SIDEBAR_WIDTH = 56
 
 	function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		local self = setmetatable({}, Window)
@@ -3341,12 +3344,16 @@ __VESPER_MODULES["Components/Window"] = function()
 		local titleText = options.Title or "Vesper"
 		local inviteText = if options.Invite and options.Invite ~= "" then options.Invite else (options.SubTitle or "")
 		local versionText = options.Version or ""
-		local baseSize = options.Size or UDim2.fromOffset(760, 490)
-		local minSize = options.MinSize or Vector2.new(560, 360)
-		local sidebarWidth = options.SidebarWidth or 154
+		local iconName = options.Icon or "vesper"
+		-- +20% larger default size (912x588 vs 760x490)
+		local baseSize = options.Size or UDim2.fromOffset(912, 588)
+		local minSize = options.MinSize or Vector2.new(660, 420)
+		local sidebarWidth = options.SidebarWidth or 176
 		local toggleKey = options.ToggleKey or Enum.KeyCode.RightControl
 		local showSearch = if options.ShowSearch == nil then true else options.ShowSearch
 		local resizable = if options.Resizable == nil then true else options.Resizable
+		local enableDefaultConfigs = if options.DefaultConfigsTab == nil then true else options.DefaultConfigsTab
+		local initialTransparency = math.clamp(options.Transparency or ThemeManager.Get("WindowAlpha") or 0.02, 0, 0.55)
 
 		local localPlayer = Services.GetLocalPlayer()
 		local userTitle = if options.UserTitle and options.UserTitle ~= ""
@@ -3359,6 +3366,7 @@ __VESPER_MODULES["Components/Window"] = function()
 		local maid = Maid.new()
 		self._maid = maid
 		self._tabs = {}
+		self._userTabOrder = 0
 		self._activeTab = nil
 		self._visible = true
 		self._minimized = false
@@ -3367,6 +3375,9 @@ __VESPER_MODULES["Components/Window"] = function()
 		self._toggleKey = toggleKey
 		self._workspaceName = titleText
 		self._savedSize = baseSize
+		self._userScale = 1.0
+		self._userTransparency = initialTransparency
+		self._miniBoxPlaced = false
 		self.Flags = sharedFlags or {}
 		self.Destroyed = Signal.new()
 
@@ -3376,13 +3387,14 @@ __VESPER_MODULES["Components/Window"] = function()
 		self._saveToken = 0
 		self._loadingConfig = false
 		self._hasLoadedConfig = false
-		self.ConfigManager = nil
+
+		local cfgFolder = (type(options.ConfigurationSaving) == "table" and options.ConfigurationSaving.FolderName)
+			or (titleText .. "_Configs")
+		self.ConfigManager = ConfigManager.new(cfgFolder, self)
 
 		if type(options.ConfigurationSaving) == "table" and options.ConfigurationSaving.Enabled then
 			self._autoSaveEnabled = true
 			self._autoSaveFile = options.ConfigurationSaving.FileName or "default"
-			local folder = options.ConfigurationSaving.FolderName or (titleText .. "_Configs")
-			self.ConfigManager = ConfigManager.new(folder, self)
 
 			task.delay(0.35, function()
 				if not self._hasLoadedConfig and not self._maid._destroyed then
@@ -3410,26 +3422,26 @@ __VESPER_MODULES["Components/Window"] = function()
 		self._notifications = Notification.new(screenGui)
 		maid:GiveTask(self._notifications)
 
-		-- Main Window Shell
+		-- =========================================================================
+		-- MAIN WINDOW SHELL (912x588 default — +20% spacious pro layout)
+		-- =========================================================================
 		local main = Creator.New("Frame", {
 			Name = "VesperWindow",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
 			Size = baseSize,
+			BackgroundTransparency = initialTransparency,
 			ClipsDescendants = false,
 			ZIndex = 2,
-			Theme = {
-				BackgroundColor3 = "Canvas",
-				BackgroundTransparency = "WindowAlpha",
-			},
+			Theme = { BackgroundColor3 = "Canvas" },
 			Parent = screenGui,
 		}, {
-			Creator.Corner(10),
+			Creator.Corner(11),
 			Creator.Stroke("StrokeStrong", 1, 0),
 		})
 		self.Main = main
 
-		Creator.AmbientShadow(main, 10, false)
+		Creator.AmbientShadow(main, 11, false)
 
 		local winScale = Creator.New("UIScale", {
 			Scale = 0.93,
@@ -3443,11 +3455,11 @@ __VESPER_MODULES["Components/Window"] = function()
 			local targetH = main.Size.Y.Offset
 			local scaleX = (vp.X - 24) / math.max(1, targetW)
 			local scaleY = (vp.Y - 24) / math.max(1, targetH)
-			return math.clamp(math.min(1, scaleX, scaleY), 0.56, 1)
+			local fit = math.clamp(math.min(1, scaleX, scaleY), 0.52, 1)
+			return math.clamp(fit * self._userScale, 0.48, 1.25)
 		end
 		self._getResponsiveScale = getResponsiveScale
 
-		-- Clipped interior
 		local clipRoot = Creator.New("Frame", {
 			Name = "Interior",
 			Size = UDim2.fromScale(1, 1),
@@ -3456,11 +3468,75 @@ __VESPER_MODULES["Components/Window"] = function()
 			ZIndex = 3,
 			Parent = main,
 		}, {
-			Creator.Corner(10),
+			Creator.Corner(11),
 		})
 
 		-- =========================================================================
-		-- 1. TOPBAR (44px — Logo + Title | Invite | Version   ...   Search, Collapse, Close)
+		-- COMPACT SQUARE LOGO B MINIMIZE BOX (56x56 — ONLY Logo B when minimized!)
+		-- =========================================================================
+		local miniBox = Creator.New("TextButton", {
+			Name = "VesperMinimizedLogo",
+			AnchorPoint = Vector2.new(0, 0),
+			Position = UDim2.fromOffset(24, 24),
+			Size = UDim2.fromOffset(56, 56),
+			BackgroundTransparency = initialTransparency,
+			Text = "",
+			Visible = false,
+			ZIndex = 110,
+			Theme = { BackgroundColor3 = "Canvas" },
+			Parent = screenGui,
+		}, {
+			Creator.Corner(14),
+		})
+		local miniStroke = Creator.Stroke("StrokeStrong", 1.4, 0)
+		miniStroke.Parent = miniBox
+		Creator.AmbientShadow(miniBox, 14, true)
+
+		local miniScale = Creator.New("UIScale", {
+			Scale = 0.85,
+			Parent = miniBox,
+		})
+
+		local miniLogo = Icons.Create(iconName, 34, ThemeManager.Get("Accent"), 112)
+		miniLogo.AnchorPoint = Vector2.new(0.5, 0.5)
+		miniLogo.Position = UDim2.fromScale(0.5, 0.5)
+		miniLogo.Parent = miniBox
+
+		maid:GiveTask(ThemeManager.OnChange(function(palette)
+			Icons.SetColor(miniLogo, palette.Accent)
+		end))
+
+		self._tooltip:Attach(miniBox, "Restore " .. titleText)
+		self._miniBox = miniBox
+		self._miniScale = miniScale
+
+		miniBox.MouseEnter:Connect(function()
+			Animator.Tween(miniScale, { Scale = 1.07 }, "SpringTight")
+			Animator.Tween(miniStroke, { Color = ThemeManager.Get("Accent") }, "Snappy")
+		end)
+		miniBox.MouseLeave:Connect(function()
+			Animator.Tween(miniScale, { Scale = 1 }, "Snappy")
+			Animator.Tween(miniStroke, { Color = ThemeManager.Get("StrokeStrong") }, "Snappy")
+		end)
+
+		-- Draggable Logo B square (cleanly distinguishes drag vs tap-to-restore)
+		local miniDragging = false
+		local miniMoved = false
+		local miniDragStart = Vector2.zero
+		local miniStartPos = miniBox.Position
+
+		miniBox.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				miniDragging = true
+				miniMoved = false
+				miniDragStart = Vector2.new(input.Position.X, input.Position.Y)
+				miniStartPos = miniBox.Position
+				Animator.Tween(miniScale, { Scale = 0.92 }, "Instant")
+			end
+		end)
+
+		-- =========================================================================
+		-- 1. TOPBAR (48px — Logo B + Title | Invite | Version   ...   Search, Minimize-to-Logo, Close)
 		-- =========================================================================
 		local topbar = Creator.New("Frame", {
 			Name = "Topbar",
@@ -3469,10 +3545,9 @@ __VESPER_MODULES["Components/Window"] = function()
 			ZIndex = 6,
 			Parent = clipRoot,
 		}, {
-			Creator.Padding(0, 12, 0, 14),
+			Creator.Padding(0, 14, 0, 16),
 		})
 
-		-- 1px bottom hairline under topbar
 		Creator.New("Frame", {
 			Name = "TopbarDivider",
 			Position = UDim2.fromOffset(0, TOPBAR_HEIGHT),
@@ -3482,34 +3557,34 @@ __VESPER_MODULES["Components/Window"] = function()
 			Parent = clipRoot,
 		})
 
-		-- Left pipe-separated brand bar
 		local brandRow = Creator.New("Frame", {
 			Name = "BrandRow",
 			AnchorPoint = Vector2.new(0, 0.5),
 			Position = UDim2.new(0, 0, 0.5, 0),
-			Size = UDim2.new(0.65, 0, 0, 24),
+			Size = UDim2.new(0.65, 0, 0, 26),
 			BackgroundTransparency = 1,
 			ZIndex = 7,
 			Parent = topbar,
 		}, {
-			Creator.List(10, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center),
+			Creator.List(11, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center),
 		})
 
-		local logoIcon = Icons.Create(options.Icon or "moon", 16, ThemeManager.Get("Text"), 8)
+		-- Official Logo B in the topbar
+		local logoIcon = Icons.Create(iconName, 22, ThemeManager.Get("Accent"), 8)
 		logoIcon.Parent = brandRow
 
 		maid:GiveTask(ThemeManager.OnChange(function(palette)
-			Icons.SetColor(logoIcon, palette.Text)
+			Icons.SetColor(logoIcon, palette.Accent)
 		end))
 
 		local titleLabel = Creator.New("TextLabel", {
 			Name = "Title",
 			AutomaticSize = Enum.AutomaticSize.X,
-			Size = UDim2.fromOffset(0, 20),
+			Size = UDim2.fromOffset(0, 22),
 			BackgroundTransparency = 1,
 			Text = titleText,
 			Font = Enum.Font.GothamBold,
-			TextSize = 13,
+			TextSize = 14,
 			ZIndex = 8,
 			Theme = { TextColor3 = "Text" },
 			Parent = brandRow,
@@ -3519,7 +3594,7 @@ __VESPER_MODULES["Components/Window"] = function()
 		local function addTopPipe()
 			Creator.New("Frame", {
 				Name = "Pipe",
-				Size = UDim2.fromOffset(1, 13),
+				Size = UDim2.fromOffset(1, 14),
 				ZIndex = 8,
 				Theme = { BackgroundColor3 = "StrokeStrong" },
 				Parent = brandRow,
@@ -3531,11 +3606,11 @@ __VESPER_MODULES["Components/Window"] = function()
 			Creator.New("TextLabel", {
 				Name = "InviteOrSub",
 				AutomaticSize = Enum.AutomaticSize.X,
-				Size = UDim2.fromOffset(0, 20),
+				Size = UDim2.fromOffset(0, 22),
 				BackgroundTransparency = 1,
 				Text = inviteText,
 				Font = Enum.Font.GothamBold,
-				TextSize = 12,
+				TextSize = 13,
 				ZIndex = 8,
 				Theme = { TextColor3 = "Text" },
 				Parent = brandRow,
@@ -3547,7 +3622,7 @@ __VESPER_MODULES["Components/Window"] = function()
 			Creator.New("TextLabel", {
 				Name = "Version",
 				AutomaticSize = Enum.AutomaticSize.X,
-				Size = UDim2.fromOffset(0, 20),
+				Size = UDim2.fromOffset(0, 22),
 				BackgroundTransparency = 1,
 				Text = versionText,
 				Font = Enum.Font.GothamMedium,
@@ -3558,17 +3633,16 @@ __VESPER_MODULES["Components/Window"] = function()
 			})
 		end
 
-		-- Right topbar controls (Expandable inline search + Search Icon + Collapse + Close)
 		local controlsRow = Creator.New("Frame", {
 			Name = "Controls",
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, 0, 0.5, 0),
-			Size = UDim2.new(0.45, 0, 0, 28),
+			Size = UDim2.new(0.45, 0, 0, 30),
 			BackgroundTransparency = 1,
 			ZIndex = 8,
 			Parent = topbar,
 		}, {
-			Creator.List(4, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center),
+			Creator.List(5, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center),
 		})
 
 		local searchOpen = false
@@ -3578,7 +3652,7 @@ __VESPER_MODULES["Components/Window"] = function()
 		if showSearch then
 			searchWrap = Creator.New("Frame", {
 				Name = "InlineSearch",
-				Size = UDim2.fromOffset(0, 26),
+				Size = UDim2.fromOffset(0, 28),
 				ClipsDescendants = true,
 				Visible = false,
 				ZIndex = 8,
@@ -3587,7 +3661,7 @@ __VESPER_MODULES["Components/Window"] = function()
 			}, {
 				Creator.Corner(6),
 				Creator.Stroke("Stroke", 1, 0),
-				Creator.Padding(0, 8, 0, 8),
+				Creator.Padding(0, 9, 0, 9),
 			})
 
 			searchBox = Creator.New("TextBox", {
@@ -3597,7 +3671,7 @@ __VESPER_MODULES["Components/Window"] = function()
 				Text = "",
 				PlaceholderText = "Search controls...",
 				Font = Enum.Font.Gotham,
-				TextSize = 11,
+				TextSize = 12,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				ClearTextOnFocus = false,
 				ZIndex = 9,
@@ -3616,10 +3690,10 @@ __VESPER_MODULES["Components/Window"] = function()
 			end)
 		end
 
-		local function makeTopBtn(iconName: string, hoverColorToken: string, tipText: string, onClick: () -> ())
+		local function makeTopBtn(iconNameArg: string, hoverColorToken: string, tipText: string, onClick: () -> ())
 			local b = Creator.New("TextButton", {
-				Name = "Btn_" .. iconName,
-				Size = UDim2.fromOffset(26, 26),
+				Name = "Btn_" .. iconNameArg,
+				Size = UDim2.fromOffset(28, 28),
 				BackgroundTransparency = 1,
 				Text = "",
 				ZIndex = 9,
@@ -3628,7 +3702,7 @@ __VESPER_MODULES["Components/Window"] = function()
 			}, {
 				Creator.Corner(6),
 			})
-			local ico = Icons.Create(iconName, 13, ThemeManager.Get("TextSecondary"), 10)
+			local ico = Icons.Create(iconNameArg, 14, ThemeManager.Get("TextSecondary"), 10)
 			ico.AnchorPoint = Vector2.new(0.5, 0.5)
 			ico.Position = UDim2.fromScale(0.5, 0.5)
 			ico.Parent = b
@@ -3651,11 +3725,11 @@ __VESPER_MODULES["Components/Window"] = function()
 				searchOpen = not searchOpen
 				if searchOpen then
 					searchWrap.Visible = true
-					Animator.Tween(searchWrap, { Size = UDim2.fromOffset(168, 26) }, "Smooth")
+					Animator.Tween(searchWrap, { Size = UDim2.fromOffset(186, 28) }, "Smooth")
 					searchBox:CaptureFocus()
 				else
 					searchBox.Text = ""
-					Animator.Tween(searchWrap, { Size = UDim2.fromOffset(0, 26) }, "Smooth", function()
+					Animator.Tween(searchWrap, { Size = UDim2.fromOffset(0, 28) }, "Smooth", function()
 						if not searchOpen and searchWrap then
 							searchWrap.Visible = false
 						end
@@ -3664,8 +3738,8 @@ __VESPER_MODULES["Components/Window"] = function()
 			end)
 		end
 
-		makeTopBtn("collapse", "Text", "Minimize / Expand window", function()
-			self:SetMinimized(not self._minimized)
+		makeTopBtn("collapse", "Accent", "Minimize to Logo", function()
+			self:SetMinimized(true)
 		end)
 
 		makeTopBtn("close", "Danger", "Hide UI (" .. toggleKey.Name .. " to reopen)", function()
@@ -3673,7 +3747,7 @@ __VESPER_MODULES["Components/Window"] = function()
 		end)
 
 		-- =========================================================================
-		-- 2. BODY SPLIT (Collapsible Left Sidebar + Dotted Grip + 2-Col Bento Area)
+		-- 2. BODY SPLIT (Collapsible Sidebar + 6-Dot Grip + 2-Column Bento Workspace)
 		-- =========================================================================
 		local body = Creator.New("Frame", {
 			Name = "Body",
@@ -3686,7 +3760,6 @@ __VESPER_MODULES["Components/Window"] = function()
 		})
 		self._body = body
 
-		-- Left Sidebar
 		local sidebar = Creator.New("Frame", {
 			Name = "Sidebar",
 			Size = UDim2.new(0, sidebarWidth, 1, 0),
@@ -3697,26 +3770,25 @@ __VESPER_MODULES["Components/Window"] = function()
 		})
 		self._sidebar = sidebar
 
-		-- Top User / Tier Block inside Sidebar ("Premium / Lifetime" in reference!)
 		local tierBlock = Creator.New("Frame", {
 			Name = "TierHeader",
-			Size = UDim2.new(1, 0, 0, 56),
+			Size = UDim2.new(1, 0, 0, 60),
 			BackgroundTransparency = 1,
 			ZIndex = 6,
 			Parent = sidebar,
 		}, {
-			Creator.Padding(12, 12, 10, 16),
-			Creator.List(2),
+			Creator.Padding(13, 14, 10, 18),
+			Creator.List(3),
 		})
 		self._tierBlock = tierBlock
 
 		local userTitleLabel = Creator.New("TextLabel", {
 			Name = "UserTitle",
-			Size = UDim2.new(1, 0, 0, 17),
+			Size = UDim2.new(1, 0, 0, 18),
 			BackgroundTransparency = 1,
 			Text = userTitle,
 			Font = Enum.Font.GothamBold,
-			TextSize = 13,
+			TextSize = 14,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			ZIndex = 7,
@@ -3740,21 +3812,19 @@ __VESPER_MODULES["Components/Window"] = function()
 		})
 		self._userSubLabel = userSubLabel
 
-		-- Subtle hairline under Tier block
 		Creator.New("Frame", {
 			Name = "TierDivider",
-			Position = UDim2.fromOffset(0, 56),
+			Position = UDim2.fromOffset(0, 60),
 			Size = UDim2.new(1, 0, 0, 1),
 			ZIndex = 6,
 			Theme = { BackgroundColor3 = "Divider" },
 			Parent = sidebar,
 		})
 
-		-- Sidebar Tab List
 		local tabScroll = Creator.New("ScrollingFrame", {
 			Name = "TabScroll",
-			Position = UDim2.fromOffset(0, 57),
-			Size = UDim2.new(1, 0, 1, -57),
+			Position = UDim2.fromOffset(0, 61),
+			Size = UDim2.new(1, 0, 1, -61),
 			BackgroundTransparency = 1,
 			CanvasSize = UDim2.fromOffset(0, 0),
 			ScrollBarThickness = 2,
@@ -3763,7 +3833,7 @@ __VESPER_MODULES["Components/Window"] = function()
 			Theme = { ScrollBarImageColor3 = "StrokeStrong" },
 			Parent = sidebar,
 		}, {
-			Creator.Padding(10, 9, 12, 9),
+			Creator.Padding(11, 10, 12, 10),
 		})
 
 		local tabList = Creator.New("Frame", {
@@ -3774,14 +3844,13 @@ __VESPER_MODULES["Components/Window"] = function()
 			ZIndex = 6,
 			Parent = tabScroll,
 		})
-		local tabLayout = Creator.List(4)
+		local tabLayout = Creator.List(5)
 		tabLayout.Parent = tabList
 
 		tabLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-			tabScroll.CanvasSize = UDim2.fromOffset(0, tabLayout.AbsoluteContentSize.Y + 22)
+			tabScroll.CanvasSize = UDim2.fromOffset(0, tabLayout.AbsoluteContentSize.Y + 24)
 		end)
 
-		-- Gliding Arctic Sky Blue vertical left indicator bar on the active tab (exact reference!)
 		local activeBar = Creator.New("Frame", {
 			Name = "ActiveBar",
 			Position = UDim2.fromOffset(0, 8),
@@ -3797,7 +3866,6 @@ __VESPER_MODULES["Components/Window"] = function()
 		self._tabList = tabList
 		self._activeBar = activeBar
 
-		-- Vertical hairline divider separating Sidebar and Content Area
 		local sidebarDivider = Creator.New("Frame", {
 			Name = "SidebarDivider",
 			Position = UDim2.fromOffset(sidebarWidth, 0),
@@ -3808,7 +3876,7 @@ __VESPER_MODULES["Components/Window"] = function()
 		})
 		self._sidebarDivider = sidebarDivider
 
-		-- Signature Dotted Collapse Grip Pill centered right on the Sidebar Divider!
+		-- 6-Dot Sidebar Collapse Grip Pill
 		local gripBtn = Creator.New("TextButton", {
 			Name = "SidebarGrip",
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -3825,7 +3893,6 @@ __VESPER_MODULES["Components/Window"] = function()
 		self._gripBtn = gripBtn
 		self._tooltip:Attach(gripBtn, "Toggle sidebar width")
 
-		-- 2x3 micro dots inside the grip pill
 		for r = 0, 2 do
 			for c = 0, 1 do
 				Creator.New("Frame", {
@@ -3851,7 +3918,6 @@ __VESPER_MODULES["Components/Window"] = function()
 			self:SetSidebarCollapsed(not self._sidebarCollapsed)
 		end)
 
-		-- Right Bento Page Host
 		local pageHost = Creator.New("Frame", {
 			Name = "PageHost",
 			Position = UDim2.fromOffset(sidebarWidth + 1, 0),
@@ -3863,7 +3929,7 @@ __VESPER_MODULES["Components/Window"] = function()
 		})
 		self._pageHost = pageHost
 
-		-- Window Dragging (Mouse + Touch)
+		-- Dragging & Resizing (Window + Minimized Logo Box)
 		local dragging = false
 		local dragStart = Vector2.zero
 		local startPos = main.Position
@@ -3876,7 +3942,6 @@ __VESPER_MODULES["Components/Window"] = function()
 			end
 		end)
 
-		-- Bottom-Right Resize Handle
 		local resizing = false
 		local resizeStart = Vector2.zero
 		local resizeStartSize = baseSize
@@ -3885,14 +3950,14 @@ __VESPER_MODULES["Components/Window"] = function()
 			local resizeHandle = Creator.New("TextButton", {
 				Name = "ResizeHandle",
 				AnchorPoint = Vector2.new(1, 1),
-				Position = UDim2.new(1, -4, 1, -4),
-				Size = UDim2.fromOffset(16, 16),
+				Position = UDim2.new(1, -5, 1, -5),
+				Size = UDim2.fromOffset(18, 18),
 				BackgroundTransparency = 1,
 				Text = "",
 				ZIndex = 20,
 				Parent = clipRoot,
 			})
-			local resizeIco = Icons.Create("resize", 11, ThemeManager.Get("TextMuted"), 21)
+			local resizeIco = Icons.Create("resize", 12, ThemeManager.Get("TextMuted"), 21)
 			resizeIco.AnchorPoint = Vector2.new(0.5, 0.5)
 			resizeIco.Position = UDim2.fromScale(0.5, 0.5)
 			resizeIco.Parent = resizeHandle
@@ -3926,11 +3991,22 @@ __VESPER_MODULES["Components/Window"] = function()
 				)
 			elseif resizing then
 				local delta = Vector2.new(input.Position.X, input.Position.Y) - resizeStart
-				local scale = math.max(0.5, winScale.Scale)
+				local scale = math.max(0.45, winScale.Scale)
 				local newW = math.max(minSize.X, resizeStartSize.X.Offset + delta.X / scale)
 				local newH = math.max(minSize.Y, resizeStartSize.Y.Offset + delta.Y / scale)
 				main.Size = UDim2.fromOffset(newW, newH)
 				self._savedSize = main.Size
+			elseif miniDragging then
+				local delta = Vector2.new(input.Position.X, input.Position.Y) - miniDragStart
+				if delta.Magnitude > 7 then
+					miniMoved = true
+				end
+				if miniMoved then
+					local vp = Services.GetViewportSize()
+					local nx = math.clamp(miniStartPos.X.Offset + delta.X, 10, math.max(10, vp.X - 66))
+					local ny = math.clamp(miniStartPos.Y.Offset + delta.Y, 10, math.max(10, vp.Y - 66))
+					miniBox.Position = UDim2.fromOffset(nx, ny)
+				end
 			end
 		end))
 
@@ -3938,6 +4014,13 @@ __VESPER_MODULES["Components/Window"] = function()
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				dragging = false
 				resizing = false
+				if miniDragging then
+					miniDragging = false
+					Animator.Tween(miniScale, { Scale = 1 }, "SpringTight")
+					if not miniMoved then
+						self:SetMinimized(false)
+					end
+				end
 			end
 		end))
 
@@ -3955,28 +4038,195 @@ __VESPER_MODULES["Components/Window"] = function()
 		local cam = Services.Workspace.CurrentCamera
 		if cam then
 			maid:GiveTask(cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-				if self._visible then
+				if self._visible and not self._minimized then
 					Animator.Tween(winScale, { Scale = getResponsiveScale() }, "Snappy")
 				end
 			end))
 		end
 
-		-- Mobile floating orb toggle
+		-- Mobile floating square Logo B toggle (auto on touch devices or when explicitly requested)
 		local showMobile = if options.ShowMobileToggle ~= nil then options.ShowMobileToggle else Services.HasTouch()
 		if showMobile then
 			self._mobileToggle = MobileToggle.Create(screenGui, maid, {
-				Icon = options.Icon or "moon",
+				Icon = iconName,
 				OnToggle = function()
-					self:Toggle()
+					if self._minimized then
+						self:SetMinimized(false)
+					else
+						self:Toggle()
+					end
 				end,
 			})
 			maid:GiveTask(self._mobileToggle)
+		end
+
+		-- Automatically mount built-in default Configs tab pinned at the bottom of the sidebar!
+		self.ConfigsTab = nil
+		if enableDefaultConfigs then
+			self:_buildDefaultConfigsTab()
 		end
 
 		-- Entrance spring animation
 		Animator.Tween(winScale, { Scale = getResponsiveScale() }, "Spring")
 
 		return self
+	end
+
+	-- Built-in Default UI Configuration Tab (Theme, Accent, Transparency, Scale, Keybind, Compact Sidebar, Presets, Unload)
+	function Window:_buildDefaultConfigsTab()
+		local tab = Tab.Create(self, {
+			Title = "Configs",
+			Icon = "settings",
+		})
+		tab._isDefaultConfigs = true
+		tab._navBtn.LayoutOrder = 9999
+		tab:_setCollapsed(self._sidebarCollapsed)
+		table.insert(self._tabs, tab)
+		self.ConfigsTab = tab
+
+		-- Left Column 1: UI Appearance (Theme, Accent Color, UI Transparency, UI Scale)
+		local appearSec = tab:AddSection({
+			Title = "UI Appearance",
+			Icon = "palette",
+			Column = "Left",
+		})
+
+		appearSec:AddDropdown({
+			Title = "Color Theme",
+			Description = "Live-transitions every surface, border & text color",
+			Values = ThemeManager.GetThemeNames(),
+			Default = ThemeManager.CurrentName,
+			Flag = "_VesperTheme",
+			Callback = function(themeName)
+				if themeName then
+					ThemeManager.SetTheme(themeName, false)
+				end
+			end,
+		})
+
+		appearSec:AddColorPicker({
+			Title = "Accent Color",
+			Default = ThemeManager.Get("Accent"),
+			Expanded = false,
+			Flag = "_VesperAccent",
+			Callback = function(color)
+				ThemeManager.SetAccent(color)
+			end,
+		})
+
+		appearSec:AddSlider({
+			Title = "UI Transparency",
+			Description = "Adjust background opacity of the window",
+			Min = 0,
+			Max = 45,
+			Default = math.floor(self._userTransparency * 100 + 0.5),
+			Increment = 1,
+			Suffix = "%",
+			Flag = "_VesperTransparency",
+			Callback = function(pct)
+				self:SetTransparency(pct / 100)
+			end,
+		})
+
+		appearSec:AddSlider({
+			Title = "UI Scale",
+			Description = "Resize the overall interface scale",
+			Min = 80,
+			Max = 120,
+			Default = 100,
+			Increment = 5,
+			Suffix = "%",
+			Flag = "_VesperScale",
+			Callback = function(pct)
+				self:SetScale(pct / 100)
+			end,
+		})
+
+		-- Left Column 2: Interface Controls
+		local uiSec = tab:AddSection({
+			Title = "Interface",
+			Icon = "sliders",
+			Column = "Left",
+		})
+
+		uiSec:AddKeybind({
+			Title = "Toggle Window Key",
+			Description = "Press to hide or restore Vesper",
+			Default = self._toggleKey,
+			Flag = "_VesperToggleKey",
+			ChangedCallback = function(newKey)
+				if newKey then
+					self:SetToggleKey(newKey)
+				end
+			end,
+		})
+
+		uiSec:AddToggle({
+			Title = "Compact Sidebar",
+			Description = "Collapse left navigation into icon-only mode",
+			Default = false,
+			Flag = "_VesperCompactSidebar",
+			Callback = function(collapsed)
+				self:SetSidebarCollapsed(collapsed)
+			end,
+		})
+
+		uiSec:AddButton({
+			Title = "Minimize to Logo",
+			Description = "Collapse the window into the square Vesper logo box",
+			Icon = "collapse",
+			Callback = function()
+				self:SetMinimized(true)
+			end,
+		})
+
+		uiSec:AddButton({
+			Title = "Unload Vesper",
+			Description = "Cleanly disconnect all listeners and destroy the UI",
+			Variant = "Danger",
+			Callback = function()
+				self:Dialog({
+					Title = "Unload Interface",
+					Content = "All listeners and UI elements will be destroyed cleanly. Continue?",
+					Icon = "warning",
+					Buttons = {
+						{ Title = "Cancel", Variant = "Secondary" },
+						{
+							Title = "Unload",
+							Variant = "Danger",
+							Callback = function()
+								self:Destroy()
+							end,
+						},
+					},
+				})
+			end,
+		})
+
+		-- Right Column: Configuration Presets (Save / Load / Auto-Load / Delete)
+		self.ConfigManager:IgnoreFlag("_VesperToggleKey")
+		self.ConfigManager:BuildSection(tab, "Right")
+
+		-- Only select Configs as fallback if no other tabs exist yet
+		if #self._tabs == 1 then
+			self:SelectTab(tab)
+		end
+	end
+
+	function Window:SetTransparency(alpha: number)
+		local clamped = math.clamp(alpha, 0, 0.55)
+		self._userTransparency = clamped
+		Animator.Tween(self.Main, { BackgroundTransparency = clamped }, "Snappy")
+		if self._miniBox then
+			Animator.Tween(self._miniBox, { BackgroundTransparency = clamped }, "Snappy")
+		end
+	end
+
+	function Window:SetScale(scaleMult: number)
+		self._userScale = math.clamp(scaleMult, 0.75, 1.25)
+		if self._visible and not self._minimized then
+			Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() }, "Smooth")
+		end
 	end
 
 	function Window:SetSidebarCollapsed(collapsed: boolean)
@@ -4000,9 +4250,13 @@ __VESPER_MODULES["Components/Window"] = function()
 
 	function Window:AddTab(options: (Tab.TabOptions | string)?)
 		local tab = Tab.Create(self, options)
+		self._userTabOrder += 1
+		tab._navBtn.LayoutOrder = self._userTabOrder
 		tab:_setCollapsed(self._sidebarCollapsed)
 		table.insert(self._tabs, tab)
-		if #self._tabs == 1 then
+
+		-- Auto-select the very first user-added tab (replacing the placeholder Configs tab selection)
+		if self._userTabOrder == 1 then
 			self:SelectTab(tab)
 		end
 		return tab
@@ -4034,7 +4288,7 @@ __VESPER_MODULES["Components/Window"] = function()
 
 		local overviewSec = tab:AddSection({
 			Title = "Welcome back, " .. displayName,
-			Icon = "spark",
+			Icon = "vesper",
 			Column = "Left",
 		})
 		overviewSec:AddLabel(opts.Subtitle or (userHandle .. " · " .. self._workspaceName .. " active"))
@@ -4092,7 +4346,7 @@ __VESPER_MODULES["Components/Window"] = function()
 
 		if opts.ShowThemeSwitcher ~= false then
 			local themeSec = tab:AddSection({
-				Title = "Appearance",
+				Title = "Quick Appearance",
 				Icon = "palette",
 				Column = "Right",
 			})
@@ -4175,17 +4429,11 @@ __VESPER_MODULES["Components/Window"] = function()
 	end
 
 	function Window:SaveConfiguration(fileName: string?): (boolean, string)
-		if not self.ConfigManager then
-			self.ConfigManager = ConfigManager.new(self._workspaceName .. "_Configs", self)
-		end
 		return self.ConfigManager:Save(fileName or self._autoSaveFile)
 	end
 
 	function Window:LoadConfiguration(fileName: string?): (boolean, string)
 		self._hasLoadedConfig = true
-		if not self.ConfigManager then
-			self.ConfigManager = ConfigManager.new(self._workspaceName .. "_Configs", self)
-		end
 		self._loadingConfig = true
 		local ok, msg = self.ConfigManager:Load(fileName or self._autoSaveFile)
 		self._loadingConfig = false
@@ -4201,30 +4449,68 @@ __VESPER_MODULES["Components/Window"] = function()
 		self._toggleKey = keyCode
 	end
 
+	-- Minimize to compact draggable 56x56 square Logo B box ONLY!
 	function Window:SetMinimized(minimized: boolean)
 		self._minimized = minimized == true
 		if self._minimized then
-			self._savedSize = self.Main.Size
-			self._body.Visible = false
-			Animator.Tween(self.Main, { Size = UDim2.fromOffset(math.min(420, self._savedSize.X.Offset), TOPBAR_HEIGHT) }, "Smooth")
+			if not self._miniBoxPlaced then
+				self._miniBoxPlaced = true
+				local absPos = self.Main.AbsolutePosition
+				local vp = Services.GetViewportSize()
+				local px = math.clamp(absPos.X, 16, math.max(16, vp.X - 72))
+				local py = math.clamp(absPos.Y, 16, math.max(16, vp.Y - 72))
+				self._miniBox.Position = UDim2.fromOffset(px, py)
+			end
+
+			Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() * 0.88 }, "Exit", function()
+				if self._minimized and self.Main then
+					self.Main.Visible = false
+				end
+			end)
+
+			self._miniBox.Visible = true
+			self._miniScale.Scale = 0.78
+			Animator.Tween(self._miniScale, { Scale = 1 }, "Spring")
 		else
-			self._body.Visible = true
-			Animator.Tween(self.Main, { Size = self._savedSize }, "Smooth")
+			Animator.Tween(self._miniScale, { Scale = 0.8 }, "Exit", function()
+				if not self._minimized and self._miniBox then
+					self._miniBox.Visible = false
+				end
+			end)
+
+			if self._visible then
+				self.Main.Visible = true
+				self._winScale.Scale = self._getResponsiveScale() * 0.91
+				Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() }, "Spring")
+			end
 		end
 	end
 
 	function Window:SetVisible(visible: boolean)
 		self._visible = visible == true
 		if self._visible then
-			self.Main.Visible = true
-			self._winScale.Scale = self._getResponsiveScale() * 0.93
-			Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() }, "Spring")
+			if self._minimized then
+				self._miniBox.Visible = true
+				self._miniScale.Scale = 0.82
+				Animator.Tween(self._miniScale, { Scale = 1 }, "Spring")
+			else
+				self.Main.Visible = true
+				self._winScale.Scale = self._getResponsiveScale() * 0.92
+				Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() }, "Spring")
+			end
 		else
-			Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() * 0.91 }, "Exit", function()
+			Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() * 0.9 }, "Exit", function()
 				if not self._visible and self.Main then
 					self.Main.Visible = false
 				end
 			end)
+			if self._miniBox and self._miniBox.Visible then
+				Animator.Tween(self._miniScale, { Scale = 0.8 }, "Exit", function()
+					if not self._visible and self._miniBox then
+						self._miniBox.Visible = false
+					end
+				end)
+			end
 		end
 	end
 
@@ -4412,7 +4698,7 @@ end
 -- === Module: Core/Creator ===
 __VESPER_MODULES["Core/Creator"] = function()
 	-- VesperUI :: Core/Creator.lua
-	-- Declarative Roblox UI builder with Liquid Glass specular borders, delicate studio shadows, and auto theme binding.
+	-- Declarative Roblox UI builder with hairline strokes, corners, padding, hollow ambient shadows, and theme binding.
 
 	local ThemeManager = __vesper_require("Themes/ThemeManager")
 
@@ -4496,20 +4782,6 @@ __VESPER_MODULES["Core/Creator"] = function()
 			ThemeManager.Bind(stroke, "Color", (tokenOrColor :: string?) or "Stroke")
 		end
 
-		return stroke
-	end
-
-	-- Specular top-lit Liquid Glass border (bright top rim fading gently into soft lower rim)
-	function Creator.GlassRim(thickness: number?): UIStroke
-		local stroke = Creator.Stroke("StrokeStrong", thickness or 1.25, 0.18)
-		local grad = Instance.new("UIGradient")
-		grad.Rotation = 90
-		grad.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0.0, 0.0),
-			NumberSequenceKeypoint.new(0.45, 0.42),
-			NumberSequenceKeypoint.new(1.0, 0.25),
-		})
-		grad.Parent = stroke
 		return stroke
 	end
 
@@ -4678,7 +4950,56 @@ __VESPER_MODULES["Core/Icons"] = function()
 		-- 3. Crisp 100% pure-Roblox geometric vector primitives (guaranteed sharp on Windows/Mac/iOS/Android)
 		local stroke = math.max(1.5, math.floor(size * 0.11 + 0.5))
 
-		if key == "spark" or key == "star" or key == "combat" then
+		if key == "vesper" or key == "vesper-logo" then
+			-- Official Vesper Concept B Logo: Two sleek intersecting V blades (left crisp white, right Accent sky-blue)
+			-- cradling a sharp 4-point Evening Star spark!
+			local accentColor = Color3.fromRGB(56, 189, 248)
+			local whiteColor = Color3.fromRGB(248, 250, 252)
+			-- If caller passed a custom accent color, use it on the right blade; if neutral/white, keep signature Arctic Sky Blue
+			if color ~= whiteColor and color ~= Color3.fromRGB(241, 245, 249) and color ~= Color3.fromRGB(255, 255, 255) then
+				accentColor = color
+			end
+
+			local bladeW = math.max(2.5, math.floor(size * 0.17 + 0.5))
+			local bladeH = math.max(10, math.floor(size * 0.78 + 0.5))
+
+			-- Left crisp white blade (angled down-right)
+			local leftBlade = makeBar(
+				container,
+				UDim2.fromOffset(bladeW, bladeH),
+				UDim2.fromScale(0.34, 0.50),
+				-26,
+				whiteColor,
+				z + 1,
+				UDim.new(0, math.max(1, math.floor(bladeW * 0.35)))
+			)
+			leftBlade.Name = "VesperLeftBlade"
+
+			-- Right luminous Accent sky-blue blade (angled down-left, overlapping cleanly at bottom apex)
+			local rightBlade = makeBar(
+				container,
+				UDim2.fromOffset(bladeW, bladeH),
+				UDim2.fromScale(0.64, 0.52),
+				26,
+				accentColor,
+				z + 2,
+				UDim.new(0, math.max(1, math.floor(bladeW * 0.35)))
+			)
+			rightBlade.Name = "VesperAccentBlade"
+
+			-- Crisp 4-point Evening Star spark hovering cleanly in the V's upper cradle
+			local sparkMajor = math.max(5, math.floor(size * 0.32 + 0.5))
+			local sparkMinor = math.max(1.5, math.floor(size * 0.09 + 0.5))
+			local sparkCore = math.max(3, math.floor(size * 0.14 + 0.5))
+			local s1 = makeBar(container, UDim2.fromOffset(sparkMinor, sparkMajor), UDim2.fromScale(0.50, 0.25), 0, whiteColor, z + 3)
+			s1.Name = "VesperSparkV"
+			local s2 = makeBar(container, UDim2.fromOffset(sparkMajor, sparkMinor), UDim2.fromScale(0.50, 0.25), 0, whiteColor, z + 3)
+			s2.Name = "VesperSparkH"
+			local s3 = makeBar(container, UDim2.fromOffset(sparkCore, sparkCore), UDim2.fromScale(0.50, 0.25), 45, whiteColor, z + 3, UDim.new(0, 1))
+			s3.Name = "VesperSparkCore"
+			return container
+
+		elseif key == "spark" or key == "star" or key == "combat" then
 			-- Razor-sharp 4-point starburst diamond (vertical + horizontal tapered needles + center diamond)
 			local major = math.max(8, math.floor(size * 0.88))
 			local minor = math.max(3, math.floor(size * 0.24))
@@ -4966,7 +5287,11 @@ __VESPER_MODULES["Core/Icons"] = function()
 
 	function Icons.SetColor(iconContainer: Instance, color: Color3)
 		for _, child in ipairs(iconContainer:GetDescendants()) do
-			if child:IsA("ImageLabel") then
+			if child.Name == "VesperAccentBlade" and child:IsA("Frame") then
+				child.BackgroundColor3 = color
+			elseif child.Name == "VesperLeftBlade" or child.Name == "VesperSparkV" or child.Name == "VesperSparkH" or child.Name == "VesperSparkCore" then
+				-- Keep Logo B's crisp white left blade & evening star spark bright
+			elseif child:IsA("ImageLabel") then
 				child.ImageColor3 = color
 			elseif child:IsA("TextLabel") then
 				child.TextColor3 = color
@@ -5308,8 +5633,8 @@ __VESPER_MODULES["Core/Normalize"] = function()
 		if splash == nil and o.LoadingEnabled then
 			splash = {
 				Title = o.LoadingTitle or o.Name or o.Title or "Vesper",
-				SubTitle = o.LoadingSubtitle or "Preparing liquid workspace...",
-				Icon = o.Icon,
+				SubTitle = o.LoadingSubtitle or "Preparing workspace...",
+				Icon = o.Icon or "vesper",
 			}
 		end
 
@@ -5357,6 +5682,8 @@ __VESPER_MODULES["Core/Normalize"] = function()
 			ToggleKey = toggleKey,
 			ShowSearch = o.ShowSearch,
 			ShowMobileToggle = o.ShowMobileToggle,
+			DefaultConfigsTab = o.DefaultConfigsTab,
+			Transparency = o.Transparency,
 			Resizable = o.Resizable,
 			Splash = splash,
 			KeySystem = keySys,
@@ -5806,10 +6133,11 @@ __VESPER_MODULES["Systems/ConfigManager"] = function()
 	end
 
 	-- Convenience builder to attach a complete Config Manager UI section to any Tab
-	function ConfigManager:BuildSection(tab: any)
+	function ConfigManager:BuildSection(tab: any, column: ("Left" | "Right")?)
 		local section = tab:AddSection({
-			Title = "Configuration",
+			Title = "Configuration Presets",
 			Icon = "config",
+			Column = column or "Right",
 		})
 
 		local configName = ""
@@ -5947,7 +6275,7 @@ end
 -- === Module: Systems/Dialog ===
 __VESPER_MODULES["Systems/Dialog"] = function()
 	-- VesperUI :: Systems/Dialog.lua
-	-- Centered Liquid Glass modal dialog with dimmed backdrop, spring pop, and pill action buttons.
+	-- Centered Midnight Slate modal dialog with dimmed backdrop, spring pop, and pill action buttons.
 
 	local Creator = __vesper_require("Core/Creator")
 	local Animator = __vesper_require("Core/Animator")
@@ -6207,7 +6535,7 @@ end
 -- === Module: Systems/KeySystem ===
 __VESPER_MODULES["Systems/KeySystem"] = function()
 	-- VesperUI :: Systems/KeySystem.lua
-	-- Liquid Glass Brand Intro Splash & Interactive Key Verification Gate.
+	-- Midnight Slate Brand Intro Splash (with Logo B) & Interactive Key Verification Gate.
 
 	local Services = __vesper_require("Core/Services")
 	local Creator = __vesper_require("Core/Creator")
@@ -6243,7 +6571,7 @@ __VESPER_MODULES["Systems/KeySystem"] = function()
 
 	function KeySystem.ShowSplash(options: SplashOptions)
 		local titleText = options.Title or "Vesper"
-		local subText = options.SubTitle or "Preparing liquid workspace..."
+		local subText = options.SubTitle or "Preparing workspace..."
 		local duration = options.Duration or 1.25
 
 		local gui = Creator.New("ScreenGui", {
@@ -6281,15 +6609,16 @@ __VESPER_MODULES["Systems/KeySystem"] = function()
 		local badge = Creator.New("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.fromScale(0.5, 0),
-			Size = UDim2.fromOffset(40, 40),
+			Size = UDim2.fromOffset(44, 44),
 			ZIndex = 6,
-			Theme = { BackgroundColor3 = "Accent" },
+			Theme = { BackgroundColor3 = "Section" },
 			Parent = card,
 		}, {
-			Creator.PillCorner(),
+			Creator.Corner(11),
+			Creator.Stroke("StrokeStrong", 1, 0),
 		})
 
-		local ico = Icons.Create(options.Icon or "spark", 19, ThemeManager.Get("TextOnAccent"), 7)
+		local ico = Icons.Create(options.Icon or "vesper", 28, ThemeManager.Get("Accent"), 7)
 		ico.AnchorPoint = Vector2.new(0.5, 0.5)
 		ico.Position = UDim2.fromScale(0.5, 0.5)
 		ico.Parent = badge
@@ -6443,15 +6772,16 @@ __VESPER_MODULES["Systems/KeySystem"] = function()
 		})
 
 		local logoBadge = Creator.New("Frame", {
-			Size = UDim2.fromOffset(38, 38),
+			Size = UDim2.fromOffset(40, 40),
 			ZIndex = 7,
-			Theme = { BackgroundColor3 = "Accent" },
+			Theme = { BackgroundColor3 = "Section" },
 			Parent = header,
 		}, {
-			Creator.PillCorner(),
+			Creator.Corner(10),
+			Creator.Stroke("StrokeStrong", 1, 0),
 		})
 
-		local ico = Icons.Create(options.Icon or "key", 16, ThemeManager.Get("TextOnAccent"), 8)
+		local ico = Icons.Create(options.Icon or "vesper", 24, ThemeManager.Get("Accent"), 8)
 		ico.AnchorPoint = Vector2.new(0.5, 0.5)
 		ico.Position = UDim2.fromScale(0.5, 0.5)
 		ico.Parent = logoBadge
@@ -6720,7 +7050,7 @@ end
 -- === Module: Systems/MobileToggle ===
 __VESPER_MODULES["Systems/MobileToggle"] = function()
 	-- VesperUI :: Systems/MobileToggle.lua
-	-- Draggable floating Liquid Glass orb for mobile & touch devices (and optional desktop quick-toggle).
+	-- Draggable square Logo B button for mobile & touch quick-toggle.
 
 	local Services = __vesper_require("Core/Services")
 	local Creator = __vesper_require("Core/Creator")
@@ -6745,46 +7075,34 @@ __VESPER_MODULES["Systems/MobileToggle"] = function()
 		local btn = Creator.New("TextButton", {
 			Name = "VesperMobileToggle",
 			AnchorPoint = Vector2.new(0, 0),
-			Position = options.Position or UDim2.new(0, 22, 1, -74),
-			Size = UDim2.fromOffset(48, 48),
-			BackgroundTransparency = 0.04,
+			Position = options.Position or UDim2.new(0, 22, 1, -78),
+			Size = UDim2.fromOffset(52, 52),
+			BackgroundTransparency = 0.02,
 			Text = "",
 			ZIndex = 130,
 			Theme = {
-				BackgroundColor3 = "Section",
+				BackgroundColor3 = "Canvas",
 			},
 			Parent = screenGui,
 		}, {
-			Creator.PillCorner(),
-			Creator.Stroke("StrokeStrong", 1.2, 0.1),
+			Creator.Corner(13),
+			Creator.Stroke("StrokeStrong", 1.2, 0),
 		})
 
-		Creator.AmbientShadow(btn, 24, true)
+		Creator.AmbientShadow(btn, 13, true)
 
 		local orbScale = Creator.New("UIScale", {
 			Scale = 1,
 			Parent = btn,
 		})
 
-		local halo = Creator.New("Frame", {
-			Name = "AccentCircle",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(36, 36),
-			ZIndex = 131,
-			Theme = { BackgroundColor3 = "Accent" },
-			Parent = btn,
-		}, {
-			Creator.PillCorner(),
-		})
-
-		local icon = Icons.Create(options.Icon or "spark", 18, ThemeManager.Get("TextOnAccent"), 132)
+		local icon = Icons.Create(options.Icon or "vesper", 30, ThemeManager.Get("Accent"), 132)
 		icon.AnchorPoint = Vector2.new(0.5, 0.5)
 		icon.Position = UDim2.fromScale(0.5, 0.5)
-		icon.Parent = halo
+		icon.Parent = btn
 
 		maid:GiveTask(ThemeManager.OnChange(function(palette)
-			Icons.SetColor(icon, palette.TextOnAccent)
+			Icons.SetColor(icon, palette.Accent)
 		end))
 
 		local dragging = false
@@ -6850,7 +7168,7 @@ end
 -- === Module: Systems/Notification ===
 __VESPER_MODULES["Systems/Notification"] = function()
 	-- VesperUI :: Systems/Notification.lua
-	-- Liquid Glass floating toast pills with circular status badge & hairline bottom progress bar.
+	-- Midnight Slate floating toast pills with circular status badge & hairline bottom progress bar.
 
 	local Creator = __vesper_require("Core/Creator")
 	local Animator = __vesper_require("Core/Animator")
@@ -7114,7 +7432,7 @@ end
 -- === Module: Systems/Tooltip ===
 __VESPER_MODULES["Systems/Tooltip"] = function()
 	-- VesperUI :: Systems/Tooltip.lua
-	-- Floating Liquid Glass pill tooltip with smooth fade & viewport clamping.
+	-- Floating Midnight Slate pill tooltip with smooth fade & viewport clamping.
 
 	local Services = __vesper_require("Core/Services")
 	local Creator = __vesper_require("Core/Creator")
@@ -7645,9 +7963,9 @@ end
 -- === Module: init ===
 __VESPER_MODULES["init"] = function()
 	-- VesperUI :: init.lua
-	-- Liquid Glass + Floating Icon Rail + Bento Grid Roblox UI Library (v2.1).
-	-- Ergonomic API supporting BOTH Luna/Rayfield syntax (Create*, Name, CurrentValue, Range, Options)
-	-- AND Fluent/WindUI syntax (Add*, Title, Default, Min/Max, Values) with zero-code ConfigurationSaving.
+	-- VesperUI v3.1 — Midnight Slate Bento Dashboard Roblox UI Library.
+	-- Features Official Logo B (V Monogram + Evening Star), +20% spacious layout, square Logo B minimize box,
+	-- built-in default Configs tab (Theme, Accent, Transparency, Scale, Presets), and Luna/Rayfield + Fluent/WindUI APIs.
 
 	local Services = __vesper_require("Core/Services")
 	local Icons = __vesper_require("Core/Icons")
@@ -7662,7 +7980,7 @@ __VESPER_MODULES["init"] = function()
 
 	local VesperUI = {
 		Name = "VesperUI",
-		Version = "3.0.0",
+		Version = "3.1.0",
 		Flags = {},
 		ActiveWindow = nil,
 		Themes = ThemeManager.Themes,
@@ -7677,6 +7995,8 @@ __VESPER_MODULES["init"] = function()
 	type CreateWindowOptions = Window.WindowOptions & {
 		Name: string?,
 		Subtitle: string?,
+		Tier: string?,
+		Plan: string?,
 		LoadingEnabled: boolean?,
 		LoadingTitle: string?,
 		LoadingSubtitle: string?,
@@ -7720,7 +8040,6 @@ __VESPER_MODULES["init"] = function()
 		Icons.Register(iconMap)
 	end
 
-	-- Global Notification helper — works from anywhere in your script!
 	function VesperUI:Notify(options: Notification.NotifyOptions)
 		local active = self.ActiveWindow
 		if active and active.ScreenGui and active.ScreenGui.Parent then
@@ -7729,7 +8048,6 @@ __VESPER_MODULES["init"] = function()
 		return getFallbackNotifier():Notify(options)
 	end
 
-	-- Global Dialog helper — works from anywhere in your script!
 	function VesperUI:Dialog(options: Dialog.DialogOptions)
 		local active = self.ActiveWindow
 		if active and active.ScreenGui and active.ScreenGui.Parent then
@@ -7772,8 +8090,8 @@ __VESPER_MODULES["init"] = function()
 				then opts.Splash
 				else {
 					Title = opts.Title or "Vesper",
-					SubTitle = opts.SubTitle ~= "" and opts.SubTitle or "Preparing liquid workspace...",
-					Icon = opts.Icon,
+					SubTitle = opts.SubTitle ~= "" and opts.SubTitle or "Preparing workspace...",
+					Icon = opts.Icon or "vesper",
 				}
 			KeySystem.ShowSplash(splashOpts)
 		end
@@ -7795,13 +8113,13 @@ __VESPER_MODULES["init"] = function()
 
 	function VesperUI:AttachThemeSection(tab: any)
 		local section = tab:AddSection({
-			Title = "Appearance",
+			Title = "UI Appearance",
 			Icon = "palette",
 		})
 
 		section:AddDropdown({
-			Title = "Glass Theme",
-			Description = "Smoothly transitions surfaces, opacity & accents",
+			Title = "Color Theme",
+			Description = "Smoothly transitions surfaces, borders & accents",
 			Values = ThemeManager.GetThemeNames(),
 			Default = ThemeManager.CurrentName,
 			Flag = "_VesperTheme",
@@ -7824,60 +8142,20 @@ __VESPER_MODULES["init"] = function()
 		return section
 	end
 
+	-- Backwards-compatible helper: returns the built-in default Configs tab if already mounted!
 	function VesperUI:AttachSettingsTab(window: any, configFolder: string?)
 		local targetWin = window or self.ActiveWindow
-		local tab = targetWin:AddTab({
-			Title = "Settings",
-			Icon = "settings",
-		})
-
-		self:AttachThemeSection(tab)
-
-		local cfg = targetWin.ConfigManager or self:CreateConfigManager(configFolder or (targetWin.Main.Name .. "_Configs"), targetWin)
-		cfg:IgnoreFlag("_VesperToggleKey")
-		cfg:BuildSection(tab)
-
-		local uiSection = tab:AddSection({
-			Title = "Interface",
-			Icon = "sliders",
-		})
-
-		uiSection:AddKeybind({
-			Title = "Toggle Window Key",
-			Description = "Press to hide or restore Vesper",
-			Default = targetWin._toggleKey,
-			Flag = "_VesperToggleKey",
-			ChangedCallback = function(newKey)
-				if newKey then
-					targetWin:SetToggleKey(newKey)
-				end
-			end,
-		})
-
-		uiSection:AddButton({
-			Title = "Unload Vesper",
-			Description = "Cleanly disconnect all listeners and destroy UI",
-			Variant = "Danger",
-			Callback = function()
-				targetWin:Dialog({
-					Title = "Unload Interface",
-					Content = "All listeners and UI elements will be destroyed cleanly. Continue?",
-					Icon = "warning",
-					Buttons = {
-						{ Title = "Cancel", Variant = "Secondary" },
-						{
-							Title = "Unload",
-							Variant = "Danger",
-							Callback = function()
-								targetWin:Destroy()
-							end,
-						},
-					},
-				})
-			end,
-		})
-
-		return tab, cfg
+		if not targetWin then
+			return nil, nil
+		end
+		if configFolder and targetWin.ConfigManager then
+			targetWin.ConfigManager.Folder = configFolder
+		end
+		if targetWin.ConfigsTab then
+			return targetWin.ConfigsTab, targetWin.ConfigManager
+		end
+		targetWin:_buildDefaultConfigsTab()
+		return targetWin.ConfigsTab, targetWin.ConfigManager
 	end
 
 	function VesperUI:Destroy()

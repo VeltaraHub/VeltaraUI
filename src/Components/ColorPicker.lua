@@ -1,5 +1,5 @@
 -- VesperUI :: Components/ColorPicker.lua
--- Liquid Glass Bento Color Studio matching Concept 4:
+-- Midnight Slate Bento Color Studio matching Concept 4:
 -- Top title + editable #HEX pill with live circular dot, full rounded 2D Saturation/Value canvas,
 -- horizontal full-spectrum rainbow Hue slider bar, optional Alpha slider, and collapsible drawer.
 

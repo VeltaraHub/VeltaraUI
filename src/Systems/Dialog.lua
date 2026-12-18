@@ -1,5 +1,5 @@
 -- VesperUI :: Systems/Dialog.lua
--- Centered Liquid Glass modal dialog with dimmed backdrop, spring pop, and pill action buttons.
+-- Centered Midnight Slate modal dialog with dimmed backdrop, spring pop, and pill action buttons.
 
 local Creator = require(script.Parent.Parent.Core.Creator)
 local Animator = require(script.Parent.Parent.Core.Animator)

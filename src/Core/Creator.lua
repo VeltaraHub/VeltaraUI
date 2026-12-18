@@ -1,5 +1,5 @@
 -- VesperUI :: Core/Creator.lua
--- Declarative Roblox UI builder with Liquid Glass specular borders, delicate studio shadows, and auto theme binding.
+-- Declarative Roblox UI builder with hairline strokes, corners, padding, hollow ambient shadows, and theme binding.
 
 local ThemeManager = require(script.Parent.Parent.Themes.ThemeManager)
 
@@ -83,20 +83,6 @@ function Creator.Stroke(tokenOrColor: (string | Color3)?, thickness: number?, tr
 		ThemeManager.Bind(stroke, "Color", (tokenOrColor :: string?) or "Stroke")
 	end
 
-	return stroke
-end
-
--- Specular top-lit Liquid Glass border (bright top rim fading gently into soft lower rim)
-function Creator.GlassRim(thickness: number?): UIStroke
-	local stroke = Creator.Stroke("StrokeStrong", thickness or 1.25, 0.18)
-	local grad = Instance.new("UIGradient")
-	grad.Rotation = 90
-	grad.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0.0, 0.0),
-		NumberSequenceKeypoint.new(0.45, 0.42),
-		NumberSequenceKeypoint.new(1.0, 0.25),
-	})
-	grad.Parent = stroke
 	return stroke
 end
 

@@ -289,7 +289,7 @@ def build() -> int:
     ordered_ids = [m for m in sorted(rewritten.keys()) if m != "init"] + ["init"]
     parts: List[str] = [
         "--[[",
-        "    VesperUI v3.0.0 — Midnight Slate Bento Dashboard Roblox UI Library",
+        "    VesperUI v3.1.0 — Midnight Slate Bento Dashboard Roblox UI Library",
         "    Built automatically from modular source (`src/`) via `scripts/build.py`.",
         "    Supports Roblox Studio (LocalScript / ModuleScript) & standalone environments.",
         "]]",

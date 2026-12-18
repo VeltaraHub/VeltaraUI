@@ -259,10 +259,11 @@ function ConfigManager:LoadAutoLoad(): boolean
 end
 
 -- Convenience builder to attach a complete Config Manager UI section to any Tab
-function ConfigManager:BuildSection(tab: any)
+function ConfigManager:BuildSection(tab: any, column: ("Left" | "Right")?)
 	local section = tab:AddSection({
-		Title = "Configuration",
+		Title = "Configuration Presets",
 		Icon = "config",
+		Column = column or "Right",
 	})
 
 	local configName = ""

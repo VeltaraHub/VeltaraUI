@@ -1,5 +1,5 @@
 -- VesperUI :: Systems/MobileToggle.lua
--- Draggable floating Liquid Glass orb for mobile & touch devices (and optional desktop quick-toggle).
+-- Draggable square Logo B button for mobile & touch quick-toggle.
 
 local Services = require(script.Parent.Parent.Core.Services)
 local Creator = require(script.Parent.Parent.Core.Creator)
@@ -24,46 +24,34 @@ function MobileToggle.Create(screenGui: ScreenGui, maid: any, options: MobileTog
 	local btn = Creator.New("TextButton", {
 		Name = "VesperMobileToggle",
 		AnchorPoint = Vector2.new(0, 0),
-		Position = options.Position or UDim2.new(0, 22, 1, -74),
-		Size = UDim2.fromOffset(48, 48),
-		BackgroundTransparency = 0.04,
+		Position = options.Position or UDim2.new(0, 22, 1, -78),
+		Size = UDim2.fromOffset(52, 52),
+		BackgroundTransparency = 0.02,
 		Text = "",
 		ZIndex = 130,
 		Theme = {
-			BackgroundColor3 = "Section",
+			BackgroundColor3 = "Canvas",
 		},
 		Parent = screenGui,
 	}, {
-		Creator.PillCorner(),
-		Creator.Stroke("StrokeStrong", 1.2, 0.1),
+		Creator.Corner(13),
+		Creator.Stroke("StrokeStrong", 1.2, 0),
 	})
 
-	Creator.AmbientShadow(btn, 24, true)
+	Creator.AmbientShadow(btn, 13, true)
 
 	local orbScale = Creator.New("UIScale", {
 		Scale = 1,
 		Parent = btn,
 	})
 
-	local halo = Creator.New("Frame", {
-		Name = "AccentCircle",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(36, 36),
-		ZIndex = 131,
-		Theme = { BackgroundColor3 = "Accent" },
-		Parent = btn,
-	}, {
-		Creator.PillCorner(),
-	})
-
-	local icon = Icons.Create(options.Icon or "spark", 18, ThemeManager.Get("TextOnAccent"), 132)
+	local icon = Icons.Create(options.Icon or "vesper", 30, ThemeManager.Get("Accent"), 132)
 	icon.AnchorPoint = Vector2.new(0.5, 0.5)
 	icon.Position = UDim2.fromScale(0.5, 0.5)
-	icon.Parent = halo
+	icon.Parent = btn
 
 	maid:GiveTask(ThemeManager.OnChange(function(palette)
-		Icons.SetColor(icon, palette.TextOnAccent)
+		Icons.SetColor(icon, palette.Accent)
 	end))
 
 	local dragging = false

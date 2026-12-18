@@ -1,5 +1,5 @@
 -- VesperUI :: Components/Input.lua
--- Liquid Glass Bento text input card with crisp rounded input box, cobalt focus glow, and numeric filter.
+-- Midnight Slate Bento text input card with crisp rounded input box, cobalt focus glow, and numeric filter.
 
 local Creator = require(script.Parent.Parent.Core.Creator)
 local Animator = require(script.Parent.Parent.Core.Animator)

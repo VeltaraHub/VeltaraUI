@@ -1,9 +1,10 @@
 -- VesperUI :: Components/Window.lua
--- Midnight Slate Pro Dashboard matching reference:
---   • 44px pipe-separated topbar (Logo + Title | SubTitle/Invite | Version, expandable search, collapse, close)
---   • Collapsible left sidebar with tier/user header, gliding Arctic Sky Blue active indicator, & dotted divider grip
---   • 2-column Bento Section Card workspace + subtle bottom-right resize handle
---   • Full feature set: CreateHomeTab, auto-save ConfigurationSaving, Notifications, Dialogs, MobileToggle
+-- VesperUI v3.1 Midnight Slate Bento Dashboard:
+--   • Official Logo B (Geometric V + Evening Star) in topbar & compact square minimize box (56x56)
+--   • +20% generous desktop layout (912x588 default, responsive auto-scaling on small/mobile viewports)
+--   • Pipe-separated topbar (Logo + Title | Invite | Version + expandable search, minimize-to-logo, close)
+--   • Collapsible sidebar with Tier/Plan header, gliding sky-blue indicator, & 6-dot collapse grip
+--   • Built-in default Configs tab (always pinned at bottom of sidebar: Theme, Accent, Transparency, Scale, Presets, Unload)
 
 local Services = require(script.Parent.Parent.Core.Services)
 local Creator = require(script.Parent.Parent.Core.Creator)
@@ -37,9 +38,11 @@ export type WindowOptions = {
 	MinSize: Vector2?,
 	SidebarWidth: number?,
 	Theme: string?,
+	Transparency: number?,
 	ToggleKey: Enum.KeyCode?,
 	ShowSearch: boolean?,
 	ShowMobileToggle: boolean?,
+	DefaultConfigsTab: boolean?,
 	Resizable: boolean?,
 	ConfigurationSaving: {
 		Enabled: boolean?,
@@ -48,8 +51,8 @@ export type WindowOptions = {
 	}?,
 }
 
-local TOPBAR_HEIGHT = 44
-local COLLAPSED_SIDEBAR_WIDTH = 54
+local TOPBAR_HEIGHT = 48
+local COLLAPSED_SIDEBAR_WIDTH = 56
 
 function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	local self = setmetatable({}, Window)
@@ -61,12 +64,16 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	local titleText = options.Title or "Vesper"
 	local inviteText = if options.Invite and options.Invite ~= "" then options.Invite else (options.SubTitle or "")
 	local versionText = options.Version or ""
-	local baseSize = options.Size or UDim2.fromOffset(760, 490)
-	local minSize = options.MinSize or Vector2.new(560, 360)
-	local sidebarWidth = options.SidebarWidth or 154
+	local iconName = options.Icon or "vesper"
+	-- +20% larger default size (912x588 vs 760x490)
+	local baseSize = options.Size or UDim2.fromOffset(912, 588)
+	local minSize = options.MinSize or Vector2.new(660, 420)
+	local sidebarWidth = options.SidebarWidth or 176
 	local toggleKey = options.ToggleKey or Enum.KeyCode.RightControl
 	local showSearch = if options.ShowSearch == nil then true else options.ShowSearch
 	local resizable = if options.Resizable == nil then true else options.Resizable
+	local enableDefaultConfigs = if options.DefaultConfigsTab == nil then true else options.DefaultConfigsTab
+	local initialTransparency = math.clamp(options.Transparency or ThemeManager.Get("WindowAlpha") or 0.02, 0, 0.55)
 
 	local localPlayer = Services.GetLocalPlayer()
 	local userTitle = if options.UserTitle and options.UserTitle ~= ""
@@ -79,6 +86,7 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	local maid = Maid.new()
 	self._maid = maid
 	self._tabs = {}
+	self._userTabOrder = 0
 	self._activeTab = nil
 	self._visible = true
 	self._minimized = false
@@ -87,6 +95,9 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	self._toggleKey = toggleKey
 	self._workspaceName = titleText
 	self._savedSize = baseSize
+	self._userScale = 1.0
+	self._userTransparency = initialTransparency
+	self._miniBoxPlaced = false
 	self.Flags = sharedFlags or {}
 	self.Destroyed = Signal.new()
 
@@ -96,13 +107,14 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	self._saveToken = 0
 	self._loadingConfig = false
 	self._hasLoadedConfig = false
-	self.ConfigManager = nil
+
+	local cfgFolder = (type(options.ConfigurationSaving) == "table" and options.ConfigurationSaving.FolderName)
+		or (titleText .. "_Configs")
+	self.ConfigManager = ConfigManager.new(cfgFolder, self)
 
 	if type(options.ConfigurationSaving) == "table" and options.ConfigurationSaving.Enabled then
 		self._autoSaveEnabled = true
 		self._autoSaveFile = options.ConfigurationSaving.FileName or "default"
-		local folder = options.ConfigurationSaving.FolderName or (titleText .. "_Configs")
-		self.ConfigManager = ConfigManager.new(folder, self)
 
 		task.delay(0.35, function()
 			if not self._hasLoadedConfig and not self._maid._destroyed then
@@ -130,26 +142,26 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	self._notifications = Notification.new(screenGui)
 	maid:GiveTask(self._notifications)
 
-	-- Main Window Shell
+	-- =========================================================================
+	-- MAIN WINDOW SHELL (912x588 default — +20% spacious pro layout)
+	-- =========================================================================
 	local main = Creator.New("Frame", {
 		Name = "VesperWindow",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = baseSize,
+		BackgroundTransparency = initialTransparency,
 		ClipsDescendants = false,
 		ZIndex = 2,
-		Theme = {
-			BackgroundColor3 = "Canvas",
-			BackgroundTransparency = "WindowAlpha",
-		},
+		Theme = { BackgroundColor3 = "Canvas" },
 		Parent = screenGui,
 	}, {
-		Creator.Corner(10),
+		Creator.Corner(11),
 		Creator.Stroke("StrokeStrong", 1, 0),
 	})
 	self.Main = main
 
-	Creator.AmbientShadow(main, 10, false)
+	Creator.AmbientShadow(main, 11, false)
 
 	local winScale = Creator.New("UIScale", {
 		Scale = 0.93,
@@ -163,11 +175,11 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		local targetH = main.Size.Y.Offset
 		local scaleX = (vp.X - 24) / math.max(1, targetW)
 		local scaleY = (vp.Y - 24) / math.max(1, targetH)
-		return math.clamp(math.min(1, scaleX, scaleY), 0.56, 1)
+		local fit = math.clamp(math.min(1, scaleX, scaleY), 0.52, 1)
+		return math.clamp(fit * self._userScale, 0.48, 1.25)
 	end
 	self._getResponsiveScale = getResponsiveScale
 
-	-- Clipped interior
 	local clipRoot = Creator.New("Frame", {
 		Name = "Interior",
 		Size = UDim2.fromScale(1, 1),
@@ -176,11 +188,75 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		ZIndex = 3,
 		Parent = main,
 	}, {
-		Creator.Corner(10),
+		Creator.Corner(11),
 	})
 
 	-- =========================================================================
-	-- 1. TOPBAR (44px — Logo + Title | Invite | Version   ...   Search, Collapse, Close)
+	-- COMPACT SQUARE LOGO B MINIMIZE BOX (56x56 — ONLY Logo B when minimized!)
+	-- =========================================================================
+	local miniBox = Creator.New("TextButton", {
+		Name = "VesperMinimizedLogo",
+		AnchorPoint = Vector2.new(0, 0),
+		Position = UDim2.fromOffset(24, 24),
+		Size = UDim2.fromOffset(56, 56),
+		BackgroundTransparency = initialTransparency,
+		Text = "",
+		Visible = false,
+		ZIndex = 110,
+		Theme = { BackgroundColor3 = "Canvas" },
+		Parent = screenGui,
+	}, {
+		Creator.Corner(14),
+	})
+	local miniStroke = Creator.Stroke("StrokeStrong", 1.4, 0)
+	miniStroke.Parent = miniBox
+	Creator.AmbientShadow(miniBox, 14, true)
+
+	local miniScale = Creator.New("UIScale", {
+		Scale = 0.85,
+		Parent = miniBox,
+	})
+
+	local miniLogo = Icons.Create(iconName, 34, ThemeManager.Get("Accent"), 112)
+	miniLogo.AnchorPoint = Vector2.new(0.5, 0.5)
+	miniLogo.Position = UDim2.fromScale(0.5, 0.5)
+	miniLogo.Parent = miniBox
+
+	maid:GiveTask(ThemeManager.OnChange(function(palette)
+		Icons.SetColor(miniLogo, palette.Accent)
+	end))
+
+	self._tooltip:Attach(miniBox, "Restore " .. titleText)
+	self._miniBox = miniBox
+	self._miniScale = miniScale
+
+	miniBox.MouseEnter:Connect(function()
+		Animator.Tween(miniScale, { Scale = 1.07 }, "SpringTight")
+		Animator.Tween(miniStroke, { Color = ThemeManager.Get("Accent") }, "Snappy")
+	end)
+	miniBox.MouseLeave:Connect(function()
+		Animator.Tween(miniScale, { Scale = 1 }, "Snappy")
+		Animator.Tween(miniStroke, { Color = ThemeManager.Get("StrokeStrong") }, "Snappy")
+	end)
+
+	-- Draggable Logo B square (cleanly distinguishes drag vs tap-to-restore)
+	local miniDragging = false
+	local miniMoved = false
+	local miniDragStart = Vector2.zero
+	local miniStartPos = miniBox.Position
+
+	miniBox.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			miniDragging = true
+			miniMoved = false
+			miniDragStart = Vector2.new(input.Position.X, input.Position.Y)
+			miniStartPos = miniBox.Position
+			Animator.Tween(miniScale, { Scale = 0.92 }, "Instant")
+		end
+	end)
+
+	-- =========================================================================
+	-- 1. TOPBAR (48px — Logo B + Title | Invite | Version   ...   Search, Minimize-to-Logo, Close)
 	-- =========================================================================
 	local topbar = Creator.New("Frame", {
 		Name = "Topbar",
@@ -189,10 +265,9 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		ZIndex = 6,
 		Parent = clipRoot,
 	}, {
-		Creator.Padding(0, 12, 0, 14),
+		Creator.Padding(0, 14, 0, 16),
 	})
 
-	-- 1px bottom hairline under topbar
 	Creator.New("Frame", {
 		Name = "TopbarDivider",
 		Position = UDim2.fromOffset(0, TOPBAR_HEIGHT),
@@ -202,34 +277,34 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		Parent = clipRoot,
 	})
 
-	-- Left pipe-separated brand bar
 	local brandRow = Creator.New("Frame", {
 		Name = "BrandRow",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 0, 0.5, 0),
-		Size = UDim2.new(0.65, 0, 0, 24),
+		Size = UDim2.new(0.65, 0, 0, 26),
 		BackgroundTransparency = 1,
 		ZIndex = 7,
 		Parent = topbar,
 	}, {
-		Creator.List(10, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center),
+		Creator.List(11, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center),
 	})
 
-	local logoIcon = Icons.Create(options.Icon or "moon", 16, ThemeManager.Get("Text"), 8)
+	-- Official Logo B in the topbar
+	local logoIcon = Icons.Create(iconName, 22, ThemeManager.Get("Accent"), 8)
 	logoIcon.Parent = brandRow
 
 	maid:GiveTask(ThemeManager.OnChange(function(palette)
-		Icons.SetColor(logoIcon, palette.Text)
+		Icons.SetColor(logoIcon, palette.Accent)
 	end))
 
 	local titleLabel = Creator.New("TextLabel", {
 		Name = "Title",
 		AutomaticSize = Enum.AutomaticSize.X,
-		Size = UDim2.fromOffset(0, 20),
+		Size = UDim2.fromOffset(0, 22),
 		BackgroundTransparency = 1,
 		Text = titleText,
 		Font = Enum.Font.GothamBold,
-		TextSize = 13,
+		TextSize = 14,
 		ZIndex = 8,
 		Theme = { TextColor3 = "Text" },
 		Parent = brandRow,
@@ -239,7 +314,7 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	local function addTopPipe()
 		Creator.New("Frame", {
 			Name = "Pipe",
-			Size = UDim2.fromOffset(1, 13),
+			Size = UDim2.fromOffset(1, 14),
 			ZIndex = 8,
 			Theme = { BackgroundColor3 = "StrokeStrong" },
 			Parent = brandRow,
@@ -251,11 +326,11 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		Creator.New("TextLabel", {
 			Name = "InviteOrSub",
 			AutomaticSize = Enum.AutomaticSize.X,
-			Size = UDim2.fromOffset(0, 20),
+			Size = UDim2.fromOffset(0, 22),
 			BackgroundTransparency = 1,
 			Text = inviteText,
 			Font = Enum.Font.GothamBold,
-			TextSize = 12,
+			TextSize = 13,
 			ZIndex = 8,
 			Theme = { TextColor3 = "Text" },
 			Parent = brandRow,
@@ -267,7 +342,7 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		Creator.New("TextLabel", {
 			Name = "Version",
 			AutomaticSize = Enum.AutomaticSize.X,
-			Size = UDim2.fromOffset(0, 20),
+			Size = UDim2.fromOffset(0, 22),
 			BackgroundTransparency = 1,
 			Text = versionText,
 			Font = Enum.Font.GothamMedium,
@@ -278,17 +353,16 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		})
 	end
 
-	-- Right topbar controls (Expandable inline search + Search Icon + Collapse + Close)
 	local controlsRow = Creator.New("Frame", {
 		Name = "Controls",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, 0, 0.5, 0),
-		Size = UDim2.new(0.45, 0, 0, 28),
+		Size = UDim2.new(0.45, 0, 0, 30),
 		BackgroundTransparency = 1,
 		ZIndex = 8,
 		Parent = topbar,
 	}, {
-		Creator.List(4, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center),
+		Creator.List(5, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center),
 	})
 
 	local searchOpen = false
@@ -298,7 +372,7 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	if showSearch then
 		searchWrap = Creator.New("Frame", {
 			Name = "InlineSearch",
-			Size = UDim2.fromOffset(0, 26),
+			Size = UDim2.fromOffset(0, 28),
 			ClipsDescendants = true,
 			Visible = false,
 			ZIndex = 8,
@@ -307,7 +381,7 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		}, {
 			Creator.Corner(6),
 			Creator.Stroke("Stroke", 1, 0),
-			Creator.Padding(0, 8, 0, 8),
+			Creator.Padding(0, 9, 0, 9),
 		})
 
 		searchBox = Creator.New("TextBox", {
@@ -317,7 +391,7 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 			Text = "",
 			PlaceholderText = "Search controls...",
 			Font = Enum.Font.Gotham,
-			TextSize = 11,
+			TextSize = 12,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			ClearTextOnFocus = false,
 			ZIndex = 9,
@@ -336,10 +410,10 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		end)
 	end
 
-	local function makeTopBtn(iconName: string, hoverColorToken: string, tipText: string, onClick: () -> ())
+	local function makeTopBtn(iconNameArg: string, hoverColorToken: string, tipText: string, onClick: () -> ())
 		local b = Creator.New("TextButton", {
-			Name = "Btn_" .. iconName,
-			Size = UDim2.fromOffset(26, 26),
+			Name = "Btn_" .. iconNameArg,
+			Size = UDim2.fromOffset(28, 28),
 			BackgroundTransparency = 1,
 			Text = "",
 			ZIndex = 9,
@@ -348,7 +422,7 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		}, {
 			Creator.Corner(6),
 		})
-		local ico = Icons.Create(iconName, 13, ThemeManager.Get("TextSecondary"), 10)
+		local ico = Icons.Create(iconNameArg, 14, ThemeManager.Get("TextSecondary"), 10)
 		ico.AnchorPoint = Vector2.new(0.5, 0.5)
 		ico.Position = UDim2.fromScale(0.5, 0.5)
 		ico.Parent = b
@@ -371,11 +445,11 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 			searchOpen = not searchOpen
 			if searchOpen then
 				searchWrap.Visible = true
-				Animator.Tween(searchWrap, { Size = UDim2.fromOffset(168, 26) }, "Smooth")
+				Animator.Tween(searchWrap, { Size = UDim2.fromOffset(186, 28) }, "Smooth")
 				searchBox:CaptureFocus()
 			else
 				searchBox.Text = ""
-				Animator.Tween(searchWrap, { Size = UDim2.fromOffset(0, 26) }, "Smooth", function()
+				Animator.Tween(searchWrap, { Size = UDim2.fromOffset(0, 28) }, "Smooth", function()
 					if not searchOpen and searchWrap then
 						searchWrap.Visible = false
 					end
@@ -384,8 +458,8 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		end)
 	end
 
-	makeTopBtn("collapse", "Text", "Minimize / Expand window", function()
-		self:SetMinimized(not self._minimized)
+	makeTopBtn("collapse", "Accent", "Minimize to Logo", function()
+		self:SetMinimized(true)
 	end)
 
 	makeTopBtn("close", "Danger", "Hide UI (" .. toggleKey.Name .. " to reopen)", function()
@@ -393,7 +467,7 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	end)
 
 	-- =========================================================================
-	-- 2. BODY SPLIT (Collapsible Left Sidebar + Dotted Grip + 2-Col Bento Area)
+	-- 2. BODY SPLIT (Collapsible Sidebar + 6-Dot Grip + 2-Column Bento Workspace)
 	-- =========================================================================
 	local body = Creator.New("Frame", {
 		Name = "Body",
@@ -406,7 +480,6 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	})
 	self._body = body
 
-	-- Left Sidebar
 	local sidebar = Creator.New("Frame", {
 		Name = "Sidebar",
 		Size = UDim2.new(0, sidebarWidth, 1, 0),
@@ -417,26 +490,25 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	})
 	self._sidebar = sidebar
 
-	-- Top User / Tier Block inside Sidebar ("Premium / Lifetime" in reference!)
 	local tierBlock = Creator.New("Frame", {
 		Name = "TierHeader",
-		Size = UDim2.new(1, 0, 0, 56),
+		Size = UDim2.new(1, 0, 0, 60),
 		BackgroundTransparency = 1,
 		ZIndex = 6,
 		Parent = sidebar,
 	}, {
-		Creator.Padding(12, 12, 10, 16),
-		Creator.List(2),
+		Creator.Padding(13, 14, 10, 18),
+		Creator.List(3),
 	})
 	self._tierBlock = tierBlock
 
 	local userTitleLabel = Creator.New("TextLabel", {
 		Name = "UserTitle",
-		Size = UDim2.new(1, 0, 0, 17),
+		Size = UDim2.new(1, 0, 0, 18),
 		BackgroundTransparency = 1,
 		Text = userTitle,
 		Font = Enum.Font.GothamBold,
-		TextSize = 13,
+		TextSize = 14,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 7,
@@ -460,21 +532,19 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	})
 	self._userSubLabel = userSubLabel
 
-	-- Subtle hairline under Tier block
 	Creator.New("Frame", {
 		Name = "TierDivider",
-		Position = UDim2.fromOffset(0, 56),
+		Position = UDim2.fromOffset(0, 60),
 		Size = UDim2.new(1, 0, 0, 1),
 		ZIndex = 6,
 		Theme = { BackgroundColor3 = "Divider" },
 		Parent = sidebar,
 	})
 
-	-- Sidebar Tab List
 	local tabScroll = Creator.New("ScrollingFrame", {
 		Name = "TabScroll",
-		Position = UDim2.fromOffset(0, 57),
-		Size = UDim2.new(1, 0, 1, -57),
+		Position = UDim2.fromOffset(0, 61),
+		Size = UDim2.new(1, 0, 1, -61),
 		BackgroundTransparency = 1,
 		CanvasSize = UDim2.fromOffset(0, 0),
 		ScrollBarThickness = 2,
@@ -483,7 +553,7 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		Theme = { ScrollBarImageColor3 = "StrokeStrong" },
 		Parent = sidebar,
 	}, {
-		Creator.Padding(10, 9, 12, 9),
+		Creator.Padding(11, 10, 12, 10),
 	})
 
 	local tabList = Creator.New("Frame", {
@@ -494,14 +564,13 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		ZIndex = 6,
 		Parent = tabScroll,
 	})
-	local tabLayout = Creator.List(4)
+	local tabLayout = Creator.List(5)
 	tabLayout.Parent = tabList
 
 	tabLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		tabScroll.CanvasSize = UDim2.fromOffset(0, tabLayout.AbsoluteContentSize.Y + 22)
+		tabScroll.CanvasSize = UDim2.fromOffset(0, tabLayout.AbsoluteContentSize.Y + 24)
 	end)
 
-	-- Gliding Arctic Sky Blue vertical left indicator bar on the active tab (exact reference!)
 	local activeBar = Creator.New("Frame", {
 		Name = "ActiveBar",
 		Position = UDim2.fromOffset(0, 8),
@@ -517,7 +586,6 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	self._tabList = tabList
 	self._activeBar = activeBar
 
-	-- Vertical hairline divider separating Sidebar and Content Area
 	local sidebarDivider = Creator.New("Frame", {
 		Name = "SidebarDivider",
 		Position = UDim2.fromOffset(sidebarWidth, 0),
@@ -528,7 +596,7 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	})
 	self._sidebarDivider = sidebarDivider
 
-	-- Signature Dotted Collapse Grip Pill centered right on the Sidebar Divider!
+	-- 6-Dot Sidebar Collapse Grip Pill
 	local gripBtn = Creator.New("TextButton", {
 		Name = "SidebarGrip",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -545,7 +613,6 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	self._gripBtn = gripBtn
 	self._tooltip:Attach(gripBtn, "Toggle sidebar width")
 
-	-- 2x3 micro dots inside the grip pill
 	for r = 0, 2 do
 		for c = 0, 1 do
 			Creator.New("Frame", {
@@ -571,7 +638,6 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		self:SetSidebarCollapsed(not self._sidebarCollapsed)
 	end)
 
-	-- Right Bento Page Host
 	local pageHost = Creator.New("Frame", {
 		Name = "PageHost",
 		Position = UDim2.fromOffset(sidebarWidth + 1, 0),
@@ -583,7 +649,7 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	})
 	self._pageHost = pageHost
 
-	-- Window Dragging (Mouse + Touch)
+	-- Dragging & Resizing (Window + Minimized Logo Box)
 	local dragging = false
 	local dragStart = Vector2.zero
 	local startPos = main.Position
@@ -596,7 +662,6 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		end
 	end)
 
-	-- Bottom-Right Resize Handle
 	local resizing = false
 	local resizeStart = Vector2.zero
 	local resizeStartSize = baseSize
@@ -605,14 +670,14 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		local resizeHandle = Creator.New("TextButton", {
 			Name = "ResizeHandle",
 			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.new(1, -4, 1, -4),
-			Size = UDim2.fromOffset(16, 16),
+			Position = UDim2.new(1, -5, 1, -5),
+			Size = UDim2.fromOffset(18, 18),
 			BackgroundTransparency = 1,
 			Text = "",
 			ZIndex = 20,
 			Parent = clipRoot,
 		})
-		local resizeIco = Icons.Create("resize", 11, ThemeManager.Get("TextMuted"), 21)
+		local resizeIco = Icons.Create("resize", 12, ThemeManager.Get("TextMuted"), 21)
 		resizeIco.AnchorPoint = Vector2.new(0.5, 0.5)
 		resizeIco.Position = UDim2.fromScale(0.5, 0.5)
 		resizeIco.Parent = resizeHandle
@@ -646,11 +711,22 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 			)
 		elseif resizing then
 			local delta = Vector2.new(input.Position.X, input.Position.Y) - resizeStart
-			local scale = math.max(0.5, winScale.Scale)
+			local scale = math.max(0.45, winScale.Scale)
 			local newW = math.max(minSize.X, resizeStartSize.X.Offset + delta.X / scale)
 			local newH = math.max(minSize.Y, resizeStartSize.Y.Offset + delta.Y / scale)
 			main.Size = UDim2.fromOffset(newW, newH)
 			self._savedSize = main.Size
+		elseif miniDragging then
+			local delta = Vector2.new(input.Position.X, input.Position.Y) - miniDragStart
+			if delta.Magnitude > 7 then
+				miniMoved = true
+			end
+			if miniMoved then
+				local vp = Services.GetViewportSize()
+				local nx = math.clamp(miniStartPos.X.Offset + delta.X, 10, math.max(10, vp.X - 66))
+				local ny = math.clamp(miniStartPos.Y.Offset + delta.Y, 10, math.max(10, vp.Y - 66))
+				miniBox.Position = UDim2.fromOffset(nx, ny)
+			end
 		end
 	end))
 
@@ -658,6 +734,13 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = false
 			resizing = false
+			if miniDragging then
+				miniDragging = false
+				Animator.Tween(miniScale, { Scale = 1 }, "SpringTight")
+				if not miniMoved then
+					self:SetMinimized(false)
+				end
+			end
 		end
 	end))
 
@@ -675,28 +758,195 @@ function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 	local cam = Services.Workspace.CurrentCamera
 	if cam then
 		maid:GiveTask(cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-			if self._visible then
+			if self._visible and not self._minimized then
 				Animator.Tween(winScale, { Scale = getResponsiveScale() }, "Snappy")
 			end
 		end))
 	end
 
-	-- Mobile floating orb toggle
+	-- Mobile floating square Logo B toggle (auto on touch devices or when explicitly requested)
 	local showMobile = if options.ShowMobileToggle ~= nil then options.ShowMobileToggle else Services.HasTouch()
 	if showMobile then
 		self._mobileToggle = MobileToggle.Create(screenGui, maid, {
-			Icon = options.Icon or "moon",
+			Icon = iconName,
 			OnToggle = function()
-				self:Toggle()
+				if self._minimized then
+					self:SetMinimized(false)
+				else
+					self:Toggle()
+				end
 			end,
 		})
 		maid:GiveTask(self._mobileToggle)
+	end
+
+	-- Automatically mount built-in default Configs tab pinned at the bottom of the sidebar!
+	self.ConfigsTab = nil
+	if enableDefaultConfigs then
+		self:_buildDefaultConfigsTab()
 	end
 
 	-- Entrance spring animation
 	Animator.Tween(winScale, { Scale = getResponsiveScale() }, "Spring")
 
 	return self
+end
+
+-- Built-in Default UI Configuration Tab (Theme, Accent, Transparency, Scale, Keybind, Compact Sidebar, Presets, Unload)
+function Window:_buildDefaultConfigsTab()
+	local tab = Tab.Create(self, {
+		Title = "Configs",
+		Icon = "settings",
+	})
+	tab._isDefaultConfigs = true
+	tab._navBtn.LayoutOrder = 9999
+	tab:_setCollapsed(self._sidebarCollapsed)
+	table.insert(self._tabs, tab)
+	self.ConfigsTab = tab
+
+	-- Left Column 1: UI Appearance (Theme, Accent Color, UI Transparency, UI Scale)
+	local appearSec = tab:AddSection({
+		Title = "UI Appearance",
+		Icon = "palette",
+		Column = "Left",
+	})
+
+	appearSec:AddDropdown({
+		Title = "Color Theme",
+		Description = "Live-transitions every surface, border & text color",
+		Values = ThemeManager.GetThemeNames(),
+		Default = ThemeManager.CurrentName,
+		Flag = "_VesperTheme",
+		Callback = function(themeName)
+			if themeName then
+				ThemeManager.SetTheme(themeName, false)
+			end
+		end,
+	})
+
+	appearSec:AddColorPicker({
+		Title = "Accent Color",
+		Default = ThemeManager.Get("Accent"),
+		Expanded = false,
+		Flag = "_VesperAccent",
+		Callback = function(color)
+			ThemeManager.SetAccent(color)
+		end,
+	})
+
+	appearSec:AddSlider({
+		Title = "UI Transparency",
+		Description = "Adjust background opacity of the window",
+		Min = 0,
+		Max = 45,
+		Default = math.floor(self._userTransparency * 100 + 0.5),
+		Increment = 1,
+		Suffix = "%",
+		Flag = "_VesperTransparency",
+		Callback = function(pct)
+			self:SetTransparency(pct / 100)
+		end,
+	})
+
+	appearSec:AddSlider({
+		Title = "UI Scale",
+		Description = "Resize the overall interface scale",
+		Min = 80,
+		Max = 120,
+		Default = 100,
+		Increment = 5,
+		Suffix = "%",
+		Flag = "_VesperScale",
+		Callback = function(pct)
+			self:SetScale(pct / 100)
+		end,
+	})
+
+	-- Left Column 2: Interface Controls
+	local uiSec = tab:AddSection({
+		Title = "Interface",
+		Icon = "sliders",
+		Column = "Left",
+	})
+
+	uiSec:AddKeybind({
+		Title = "Toggle Window Key",
+		Description = "Press to hide or restore Vesper",
+		Default = self._toggleKey,
+		Flag = "_VesperToggleKey",
+		ChangedCallback = function(newKey)
+			if newKey then
+				self:SetToggleKey(newKey)
+			end
+		end,
+	})
+
+	uiSec:AddToggle({
+		Title = "Compact Sidebar",
+		Description = "Collapse left navigation into icon-only mode",
+		Default = false,
+		Flag = "_VesperCompactSidebar",
+		Callback = function(collapsed)
+			self:SetSidebarCollapsed(collapsed)
+		end,
+	})
+
+	uiSec:AddButton({
+		Title = "Minimize to Logo",
+		Description = "Collapse the window into the square Vesper logo box",
+		Icon = "collapse",
+		Callback = function()
+			self:SetMinimized(true)
+		end,
+	})
+
+	uiSec:AddButton({
+		Title = "Unload Vesper",
+		Description = "Cleanly disconnect all listeners and destroy the UI",
+		Variant = "Danger",
+		Callback = function()
+			self:Dialog({
+				Title = "Unload Interface",
+				Content = "All listeners and UI elements will be destroyed cleanly. Continue?",
+				Icon = "warning",
+				Buttons = {
+					{ Title = "Cancel", Variant = "Secondary" },
+					{
+						Title = "Unload",
+						Variant = "Danger",
+						Callback = function()
+							self:Destroy()
+						end,
+					},
+				},
+			})
+		end,
+	})
+
+	-- Right Column: Configuration Presets (Save / Load / Auto-Load / Delete)
+	self.ConfigManager:IgnoreFlag("_VesperToggleKey")
+	self.ConfigManager:BuildSection(tab, "Right")
+
+	-- Only select Configs as fallback if no other tabs exist yet
+	if #self._tabs == 1 then
+		self:SelectTab(tab)
+	end
+end
+
+function Window:SetTransparency(alpha: number)
+	local clamped = math.clamp(alpha, 0, 0.55)
+	self._userTransparency = clamped
+	Animator.Tween(self.Main, { BackgroundTransparency = clamped }, "Snappy")
+	if self._miniBox then
+		Animator.Tween(self._miniBox, { BackgroundTransparency = clamped }, "Snappy")
+	end
+end
+
+function Window:SetScale(scaleMult: number)
+	self._userScale = math.clamp(scaleMult, 0.75, 1.25)
+	if self._visible and not self._minimized then
+		Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() }, "Smooth")
+	end
 end
 
 function Window:SetSidebarCollapsed(collapsed: boolean)
@@ -720,9 +970,13 @@ end
 
 function Window:AddTab(options: (Tab.TabOptions | string)?)
 	local tab = Tab.Create(self, options)
+	self._userTabOrder += 1
+	tab._navBtn.LayoutOrder = self._userTabOrder
 	tab:_setCollapsed(self._sidebarCollapsed)
 	table.insert(self._tabs, tab)
-	if #self._tabs == 1 then
+
+	-- Auto-select the very first user-added tab (replacing the placeholder Configs tab selection)
+	if self._userTabOrder == 1 then
 		self:SelectTab(tab)
 	end
 	return tab
@@ -754,7 +1008,7 @@ function Window:CreateHomeTab(options: {
 
 	local overviewSec = tab:AddSection({
 		Title = "Welcome back, " .. displayName,
-		Icon = "spark",
+		Icon = "vesper",
 		Column = "Left",
 	})
 	overviewSec:AddLabel(opts.Subtitle or (userHandle .. " · " .. self._workspaceName .. " active"))
@@ -812,7 +1066,7 @@ function Window:CreateHomeTab(options: {
 
 	if opts.ShowThemeSwitcher ~= false then
 		local themeSec = tab:AddSection({
-			Title = "Appearance",
+			Title = "Quick Appearance",
 			Icon = "palette",
 			Column = "Right",
 		})
@@ -895,17 +1149,11 @@ function Window:RegisterFlag(flag: string, control: any)
 end
 
 function Window:SaveConfiguration(fileName: string?): (boolean, string)
-	if not self.ConfigManager then
-		self.ConfigManager = ConfigManager.new(self._workspaceName .. "_Configs", self)
-	end
 	return self.ConfigManager:Save(fileName or self._autoSaveFile)
 end
 
 function Window:LoadConfiguration(fileName: string?): (boolean, string)
 	self._hasLoadedConfig = true
-	if not self.ConfigManager then
-		self.ConfigManager = ConfigManager.new(self._workspaceName .. "_Configs", self)
-	end
 	self._loadingConfig = true
 	local ok, msg = self.ConfigManager:Load(fileName or self._autoSaveFile)
 	self._loadingConfig = false
@@ -921,30 +1169,68 @@ function Window:SetToggleKey(keyCode: Enum.KeyCode)
 	self._toggleKey = keyCode
 end
 
+-- Minimize to compact draggable 56x56 square Logo B box ONLY!
 function Window:SetMinimized(minimized: boolean)
 	self._minimized = minimized == true
 	if self._minimized then
-		self._savedSize = self.Main.Size
-		self._body.Visible = false
-		Animator.Tween(self.Main, { Size = UDim2.fromOffset(math.min(420, self._savedSize.X.Offset), TOPBAR_HEIGHT) }, "Smooth")
+		if not self._miniBoxPlaced then
+			self._miniBoxPlaced = true
+			local absPos = self.Main.AbsolutePosition
+			local vp = Services.GetViewportSize()
+			local px = math.clamp(absPos.X, 16, math.max(16, vp.X - 72))
+			local py = math.clamp(absPos.Y, 16, math.max(16, vp.Y - 72))
+			self._miniBox.Position = UDim2.fromOffset(px, py)
+		end
+
+		Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() * 0.88 }, "Exit", function()
+			if self._minimized and self.Main then
+				self.Main.Visible = false
+			end
+		end)
+
+		self._miniBox.Visible = true
+		self._miniScale.Scale = 0.78
+		Animator.Tween(self._miniScale, { Scale = 1 }, "Spring")
 	else
-		self._body.Visible = true
-		Animator.Tween(self.Main, { Size = self._savedSize }, "Smooth")
+		Animator.Tween(self._miniScale, { Scale = 0.8 }, "Exit", function()
+			if not self._minimized and self._miniBox then
+				self._miniBox.Visible = false
+			end
+		end)
+
+		if self._visible then
+			self.Main.Visible = true
+			self._winScale.Scale = self._getResponsiveScale() * 0.91
+			Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() }, "Spring")
+		end
 	end
 end
 
 function Window:SetVisible(visible: boolean)
 	self._visible = visible == true
 	if self._visible then
-		self.Main.Visible = true
-		self._winScale.Scale = self._getResponsiveScale() * 0.93
-		Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() }, "Spring")
+		if self._minimized then
+			self._miniBox.Visible = true
+			self._miniScale.Scale = 0.82
+			Animator.Tween(self._miniScale, { Scale = 1 }, "Spring")
+		else
+			self.Main.Visible = true
+			self._winScale.Scale = self._getResponsiveScale() * 0.92
+			Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() }, "Spring")
+		end
 	else
-		Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() * 0.91 }, "Exit", function()
+		Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() * 0.9 }, "Exit", function()
 			if not self._visible and self.Main then
 				self.Main.Visible = false
 			end
 		end)
+		if self._miniBox and self._miniBox.Visible then
+			Animator.Tween(self._miniScale, { Scale = 0.8 }, "Exit", function()
+				if not self._visible and self._miniBox then
+					self._miniBox.Visible = false
+				end
+			end)
+		end
 	end
 end
 

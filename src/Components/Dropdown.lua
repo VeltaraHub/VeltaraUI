@@ -1,5 +1,5 @@
 -- VesperUI :: Components/Dropdown.lua
--- Liquid Glass Bento Dropdown with crisp select box, soft accent-highlighted active rows,
+-- Midnight Slate Bento Dropdown with crisp select box, soft accent-highlighted active rows,
 -- pure-vector cobalt checkmarks, single/multi-select, live search, and Refresh().
 
 local Creator = require(script.Parent.Parent.Core.Creator)

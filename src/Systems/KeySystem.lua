@@ -1,5 +1,5 @@
 -- VesperUI :: Systems/KeySystem.lua
--- Liquid Glass Brand Intro Splash & Interactive Key Verification Gate.
+-- Midnight Slate Brand Intro Splash (with Logo B) & Interactive Key Verification Gate.
 
 local Services = require(script.Parent.Parent.Core.Services)
 local Creator = require(script.Parent.Parent.Core.Creator)
@@ -35,7 +35,7 @@ end
 
 function KeySystem.ShowSplash(options: SplashOptions)
 	local titleText = options.Title or "Vesper"
-	local subText = options.SubTitle or "Preparing liquid workspace..."
+	local subText = options.SubTitle or "Preparing workspace..."
 	local duration = options.Duration or 1.25
 
 	local gui = Creator.New("ScreenGui", {
@@ -73,15 +73,16 @@ function KeySystem.ShowSplash(options: SplashOptions)
 	local badge = Creator.New("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0),
-		Size = UDim2.fromOffset(40, 40),
+		Size = UDim2.fromOffset(44, 44),
 		ZIndex = 6,
-		Theme = { BackgroundColor3 = "Accent" },
+		Theme = { BackgroundColor3 = "Section" },
 		Parent = card,
 	}, {
-		Creator.PillCorner(),
+		Creator.Corner(11),
+		Creator.Stroke("StrokeStrong", 1, 0),
 	})
 
-	local ico = Icons.Create(options.Icon or "spark", 19, ThemeManager.Get("TextOnAccent"), 7)
+	local ico = Icons.Create(options.Icon or "vesper", 28, ThemeManager.Get("Accent"), 7)
 	ico.AnchorPoint = Vector2.new(0.5, 0.5)
 	ico.Position = UDim2.fromScale(0.5, 0.5)
 	ico.Parent = badge
@@ -235,15 +236,16 @@ function KeySystem.Prompt(options: KeySystemOptions): (boolean, string?)
 	})
 
 	local logoBadge = Creator.New("Frame", {
-		Size = UDim2.fromOffset(38, 38),
+		Size = UDim2.fromOffset(40, 40),
 		ZIndex = 7,
-		Theme = { BackgroundColor3 = "Accent" },
+		Theme = { BackgroundColor3 = "Section" },
 		Parent = header,
 	}, {
-		Creator.PillCorner(),
+		Creator.Corner(10),
+		Creator.Stroke("StrokeStrong", 1, 0),
 	})
 
-	local ico = Icons.Create(options.Icon or "key", 16, ThemeManager.Get("TextOnAccent"), 8)
+	local ico = Icons.Create(options.Icon or "vesper", 24, ThemeManager.Get("Accent"), 8)
 	ico.AnchorPoint = Vector2.new(0.5, 0.5)
 	ico.Position = UDim2.fromScale(0.5, 0.5)
 	ico.Parent = logoBadge

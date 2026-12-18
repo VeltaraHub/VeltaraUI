@@ -1,7 +1,7 @@
 -- VesperUI :: init.lua
--- Liquid Glass + Floating Icon Rail + Bento Grid Roblox UI Library (v2.1).
--- Ergonomic API supporting BOTH Luna/Rayfield syntax (Create*, Name, CurrentValue, Range, Options)
--- AND Fluent/WindUI syntax (Add*, Title, Default, Min/Max, Values) with zero-code ConfigurationSaving.
+-- VesperUI v3.1 — Midnight Slate Bento Dashboard Roblox UI Library.
+-- Features Official Logo B (V Monogram + Evening Star), +20% spacious layout, square Logo B minimize box,
+-- built-in default Configs tab (Theme, Accent, Transparency, Scale, Presets), and Luna/Rayfield + Fluent/WindUI APIs.
 
 local Services = require(script.Core.Services)
 local Icons = require(script.Core.Icons)
@@ -16,7 +16,7 @@ local Window = require(script.Components.Window)
 
 local VesperUI = {
 	Name = "VesperUI",
-	Version = "3.0.0",
+	Version = "3.1.0",
 	Flags = {},
 	ActiveWindow = nil,
 	Themes = ThemeManager.Themes,
@@ -31,6 +31,8 @@ local VesperUI = {
 export type CreateWindowOptions = Window.WindowOptions & {
 	Name: string?,
 	Subtitle: string?,
+	Tier: string?,
+	Plan: string?,
 	LoadingEnabled: boolean?,
 	LoadingTitle: string?,
 	LoadingSubtitle: string?,
@@ -74,7 +76,6 @@ function VesperUI:RegisterIcons(iconMap: { [string]: string })
 	Icons.Register(iconMap)
 end
 
--- Global Notification helper — works from anywhere in your script!
 function VesperUI:Notify(options: Notification.NotifyOptions)
 	local active = self.ActiveWindow
 	if active and active.ScreenGui and active.ScreenGui.Parent then
@@ -83,7 +84,6 @@ function VesperUI:Notify(options: Notification.NotifyOptions)
 	return getFallbackNotifier():Notify(options)
 end
 
--- Global Dialog helper — works from anywhere in your script!
 function VesperUI:Dialog(options: Dialog.DialogOptions)
 	local active = self.ActiveWindow
 	if active and active.ScreenGui and active.ScreenGui.Parent then
@@ -126,8 +126,8 @@ function VesperUI:CreateWindow(rawOptions: CreateWindowOptions)
 			then opts.Splash
 			else {
 				Title = opts.Title or "Vesper",
-				SubTitle = opts.SubTitle ~= "" and opts.SubTitle or "Preparing liquid workspace...",
-				Icon = opts.Icon,
+				SubTitle = opts.SubTitle ~= "" and opts.SubTitle or "Preparing workspace...",
+				Icon = opts.Icon or "vesper",
 			}
 		KeySystem.ShowSplash(splashOpts)
 	end
@@ -149,13 +149,13 @@ end
 
 function VesperUI:AttachThemeSection(tab: any)
 	local section = tab:AddSection({
-		Title = "Appearance",
+		Title = "UI Appearance",
 		Icon = "palette",
 	})
 
 	section:AddDropdown({
-		Title = "Glass Theme",
-		Description = "Smoothly transitions surfaces, opacity & accents",
+		Title = "Color Theme",
+		Description = "Smoothly transitions surfaces, borders & accents",
 		Values = ThemeManager.GetThemeNames(),
 		Default = ThemeManager.CurrentName,
 		Flag = "_VesperTheme",
@@ -178,60 +178,20 @@ function VesperUI:AttachThemeSection(tab: any)
 	return section
 end
 
+-- Backwards-compatible helper: returns the built-in default Configs tab if already mounted!
 function VesperUI:AttachSettingsTab(window: any, configFolder: string?)
 	local targetWin = window or self.ActiveWindow
-	local tab = targetWin:AddTab({
-		Title = "Settings",
-		Icon = "settings",
-	})
-
-	self:AttachThemeSection(tab)
-
-	local cfg = targetWin.ConfigManager or self:CreateConfigManager(configFolder or (targetWin.Main.Name .. "_Configs"), targetWin)
-	cfg:IgnoreFlag("_VesperToggleKey")
-	cfg:BuildSection(tab)
-
-	local uiSection = tab:AddSection({
-		Title = "Interface",
-		Icon = "sliders",
-	})
-
-	uiSection:AddKeybind({
-		Title = "Toggle Window Key",
-		Description = "Press to hide or restore Vesper",
-		Default = targetWin._toggleKey,
-		Flag = "_VesperToggleKey",
-		ChangedCallback = function(newKey)
-			if newKey then
-				targetWin:SetToggleKey(newKey)
-			end
-		end,
-	})
-
-	uiSection:AddButton({
-		Title = "Unload Vesper",
-		Description = "Cleanly disconnect all listeners and destroy UI",
-		Variant = "Danger",
-		Callback = function()
-			targetWin:Dialog({
-				Title = "Unload Interface",
-				Content = "All listeners and UI elements will be destroyed cleanly. Continue?",
-				Icon = "warning",
-				Buttons = {
-					{ Title = "Cancel", Variant = "Secondary" },
-					{
-						Title = "Unload",
-						Variant = "Danger",
-						Callback = function()
-							targetWin:Destroy()
-						end,
-					},
-				},
-			})
-		end,
-	})
-
-	return tab, cfg
+	if not targetWin then
+		return nil, nil
+	end
+	if configFolder and targetWin.ConfigManager then
+		targetWin.ConfigManager.Folder = configFolder
+	end
+	if targetWin.ConfigsTab then
+		return targetWin.ConfigsTab, targetWin.ConfigManager
+	end
+	targetWin:_buildDefaultConfigsTab()
+	return targetWin.ConfigsTab, targetWin.ConfigManager
 end
 
 function VesperUI:Destroy()

@@ -1,5 +1,5 @@
 -- VesperUI :: Systems/Tooltip.lua
--- Floating Liquid Glass pill tooltip with smooth fade & viewport clamping.
+-- Floating Midnight Slate pill tooltip with smooth fade & viewport clamping.
 
 local Services = require(script.Parent.Parent.Core.Services)
 local Creator = require(script.Parent.Parent.Core.Creator)

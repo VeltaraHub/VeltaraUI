@@ -1,19 +1,22 @@
-# VesperUI v3.0
+# VesperUI v3.1
 
 > **Midnight Slate Bento Dashboard UI Library for Roblox**  
-> Razor-sharp real-time Roblox rendering, 2-column Bento Section Cards, collapsible dotted-grip sidebar, pipe-separated topbar, and effortless Luna/Rayfield + Fluent/WindUI syntax compatibility.
+> Razor-sharp real-time rendering, official geometric **Vesper Logo**, +20% spacious 2-column Bento Section Cards, compact square Logo minimize box, automatic built-in `Configs` tab, and full Luna/Rayfield + Fluent/WindUI syntax compatibility.
 
-![VesperUI v3.0 Preview](assets/vesper_preview.jpg)
+![VesperUI Preview](assets/vesper_preview.jpg)
 
 ---
 
 ## Highlights
 
-- **Crisp Deep Midnight Slate Design (`#0E141B`)** — Almost solid high-contrast slate surfaces with whisper-thin hairline borders (`#202C3A`) and Arctic Sky Blue (`#38BDF8`) highlights — stays razor-sharp over any busy 3D Roblox map.
-- **2-Column Bento Section Cards** — Every `Section` renders as a clean bordered card inside a 2-column adaptive Bento grid (`Column = "Left" | "Right"` or `FullWidth = true`).
-- **Collapsible Sidebar with Dotted Grip** — Click the signature 6-dot grip pill on the sidebar border to smoothly collapse the sidebar into a slim icon-only rail.
-- **Pipe-Separated Topbar** — Clean 44px single-row header (`Logo + Title | Invite | Version`) with expandable inline search, minimize, and close controls.
-- **100% Pure-Roblox Vector Icons** — Zero Unicode tofu boxes (`▯`), zero OS emojis, zero broken asset IDs (plus custom `rbxassetid://` support via `VesperUI:RegisterIcons()`).
+- **Official Vesper Logo (V Monogram + Evening Star)** — Pure-Roblox geometric vector emblem rendered razor-sharp in the topbar, splash screen, mobile toggle, and the **56×56 square Minimize Box**.
+- **Minimize to Square Logo Box** — Clicking Minimize smoothly collapses the window into a sleek, draggable rounded square containing **only the Vesper Logo**; tap once to spring the workspace right back open.
+- **Spacious +20% Pro Layout (`912×588`)** — Crisp Deep Midnight Slate (`#0E141B`) with hairline borders (`#202C3A`) and Arctic Sky Blue (`#38BDF8`) highlights, with automatic viewport `UIScale` responsiveness on smaller screens and mobile.
+- **Built-In Default `Configs` Tab (Zero Extra Code)** — Automatically pinned at the bottom of the sidebar in every window:
+  - **UI Appearance**: Live `Color Theme` switcher, `Accent Color` picker, `UI Transparency` slider (`0%–45%`), and `UI Scale` slider (`80%–120%`)
+  - **Interface**: `Toggle Window Key` rebind, `Compact Sidebar` toggle, `Minimize to Logo`, and `Unload Vesper`
+  - **Configuration Presets**: Save, Load, Auto-Load, and Delete JSON presets
+- **2-Column Bento Section Cards + Collapsible Dotted-Grip Sidebar** — Click the 6-dot grip pill on the sidebar divider to collapse into an icon-only rail.
 - **Effortless Forgiving API** — Supports **both** Luna/Rayfield (`CreateToggle`, `Name`, `CurrentValue`, `Range`, `Options`, `CurrentBind`) **and** Fluent/WindUI (`AddToggle`, `Title`, `Default`, `Min`/`Max`, `Values`), plus crash-proof `pcall`-wrapped callbacks, zero-code auto-save `ConfigurationSaving`, `CreateHomeTab`, and live `CreateLabel` status lines.
 
 ---
@@ -46,7 +49,7 @@ local VesperUI = loadstring(game:HttpGet("https://github.com/VesperUI/VesperUI/r
 local Window = VesperUI:CreateWindow({
 	Name = "Vesper",
 	Invite = "discord.gg/vesper",
-	Version = "v3.0.0",
+	Version = "v3.1.0",
 	Tier = "Premium",
 	Plan = "Lifetime",
 	Theme = "Midnight", -- Midnight | Obsidian | Emerald | Rosewood | Amber | Alabaster
@@ -58,19 +61,13 @@ local Window = VesperUI:CreateWindow({
 	},
 })
 
--- 1-line Dashboard (Welcome + Live FPS/Ping + Discord + Changelog + Quick Theme)
-Window:CreateHomeTab({
-	Title = "Changelog",
-	Icon = "changelog",
-	DiscordInvite = "discord.gg/vesper",
-})
+-- Default `Configs` tab (Theme, Accent, Transparency, Scale, Presets, Unload) is included automatically!
 
 local Events = Window:CreateTab({
 	Name = "Events",
 	Icon = "calendar",
 })
 
--- Left Bento Section Card
 local Advent = Events:CreateSection({
 	Title = "Advent Calendar",
 	Icon = "calendar",
@@ -87,24 +84,6 @@ Advent:CreateToggle({
 		status:SetText(on and "Auto claim is active" or "Auto claim is off")
 	end,
 })
-
--- Right Bento Section Card
-local Gift = Events:CreateSection({
-	Title = "Gift Rod",
-	Icon = "gift",
-	Column = "Right",
-})
-
-Gift:CreateToggle({
-	Name = "Collect Nearby Gifts",
-	Description = "Only your own gifts, between minigames.",
-	CurrentValue = false,
-	Flag = "CollectGifts",
-})
-Gift:CreateLabel("Waiting for a nearby gift")
-
--- 1-line Settings Tab (Theme Manager + Config Manager + Toggle Key + Unload)
-VesperUI:AttachSettingsTab(Window, "MyHub_Configs")
 ```
 
 ---
@@ -124,13 +103,9 @@ VesperUI:AttachSettingsTab(Window, "MyHub_Configs")
 
 ## Building from Source
 
-After modifying files inside `src/`, re-bundle [`dist/VesperUI.lua`](dist/VesperUI.lua) (requires only Python 3):
-
 ```bash
 python scripts/build.py
 ```
-
----
 
 ## License
 

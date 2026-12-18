@@ -96,7 +96,56 @@ function Icons.Create(nameOrAsset: string?, size: number, color: Color3, zIndex:
 	-- 3. Crisp 100% pure-Roblox geometric vector primitives (guaranteed sharp on Windows/Mac/iOS/Android)
 	local stroke = math.max(1.5, math.floor(size * 0.11 + 0.5))
 
-	if key == "spark" or key == "star" or key == "combat" then
+	if key == "vesper" or key == "vesper-logo" then
+		-- Official Vesper Concept B Logo: Two sleek intersecting V blades (left crisp white, right Accent sky-blue)
+		-- cradling a sharp 4-point Evening Star spark!
+		local accentColor = Color3.fromRGB(56, 189, 248)
+		local whiteColor = Color3.fromRGB(248, 250, 252)
+		-- If caller passed a custom accent color, use it on the right blade; if neutral/white, keep signature Arctic Sky Blue
+		if color ~= whiteColor and color ~= Color3.fromRGB(241, 245, 249) and color ~= Color3.fromRGB(255, 255, 255) then
+			accentColor = color
+		end
+
+		local bladeW = math.max(2.5, math.floor(size * 0.17 + 0.5))
+		local bladeH = math.max(10, math.floor(size * 0.78 + 0.5))
+
+		-- Left crisp white blade (angled down-right)
+		local leftBlade = makeBar(
+			container,
+			UDim2.fromOffset(bladeW, bladeH),
+			UDim2.fromScale(0.34, 0.50),
+			-26,
+			whiteColor,
+			z + 1,
+			UDim.new(0, math.max(1, math.floor(bladeW * 0.35)))
+		)
+		leftBlade.Name = "VesperLeftBlade"
+
+		-- Right luminous Accent sky-blue blade (angled down-left, overlapping cleanly at bottom apex)
+		local rightBlade = makeBar(
+			container,
+			UDim2.fromOffset(bladeW, bladeH),
+			UDim2.fromScale(0.64, 0.52),
+			26,
+			accentColor,
+			z + 2,
+			UDim.new(0, math.max(1, math.floor(bladeW * 0.35)))
+		)
+		rightBlade.Name = "VesperAccentBlade"
+
+		-- Crisp 4-point Evening Star spark hovering cleanly in the V's upper cradle
+		local sparkMajor = math.max(5, math.floor(size * 0.32 + 0.5))
+		local sparkMinor = math.max(1.5, math.floor(size * 0.09 + 0.5))
+		local sparkCore = math.max(3, math.floor(size * 0.14 + 0.5))
+		local s1 = makeBar(container, UDim2.fromOffset(sparkMinor, sparkMajor), UDim2.fromScale(0.50, 0.25), 0, whiteColor, z + 3)
+		s1.Name = "VesperSparkV"
+		local s2 = makeBar(container, UDim2.fromOffset(sparkMajor, sparkMinor), UDim2.fromScale(0.50, 0.25), 0, whiteColor, z + 3)
+		s2.Name = "VesperSparkH"
+		local s3 = makeBar(container, UDim2.fromOffset(sparkCore, sparkCore), UDim2.fromScale(0.50, 0.25), 45, whiteColor, z + 3, UDim.new(0, 1))
+		s3.Name = "VesperSparkCore"
+		return container
+
+	elseif key == "spark" or key == "star" or key == "combat" then
 		-- Razor-sharp 4-point starburst diamond (vertical + horizontal tapered needles + center diamond)
 		local major = math.max(8, math.floor(size * 0.88))
 		local minor = math.max(3, math.floor(size * 0.24))
@@ -384,7 +433,11 @@ end
 
 function Icons.SetColor(iconContainer: Instance, color: Color3)
 	for _, child in ipairs(iconContainer:GetDescendants()) do
-		if child:IsA("ImageLabel") then
+		if child.Name == "VesperAccentBlade" and child:IsA("Frame") then
+			child.BackgroundColor3 = color
+		elseif child.Name == "VesperLeftBlade" or child.Name == "VesperSparkV" or child.Name == "VesperSparkH" or child.Name == "VesperSparkCore" then
+			-- Keep Logo B's crisp white left blade & evening star spark bright
+		elseif child:IsA("ImageLabel") then
 			child.ImageColor3 = color
 		elseif child:IsA("TextLabel") then
 			child.TextColor3 = color

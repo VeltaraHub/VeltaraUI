@@ -232,8 +232,8 @@ function Normalize.Window(opts: { [string]: any }?)
 	if splash == nil and o.LoadingEnabled then
 		splash = {
 			Title = o.LoadingTitle or o.Name or o.Title or "Vesper",
-			SubTitle = o.LoadingSubtitle or "Preparing liquid workspace...",
-			Icon = o.Icon,
+			SubTitle = o.LoadingSubtitle or "Preparing workspace...",
+			Icon = o.Icon or "vesper",
 		}
 	end
 
@@ -281,6 +281,8 @@ function Normalize.Window(opts: { [string]: any }?)
 		ToggleKey = toggleKey,
 		ShowSearch = o.ShowSearch,
 		ShowMobileToggle = o.ShowMobileToggle,
+		DefaultConfigsTab = o.DefaultConfigsTab,
+		Transparency = o.Transparency,
 		Resizable = o.Resizable,
 		Splash = splash,
 		KeySystem = keySys,
