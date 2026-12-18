@@ -78,22 +78,19 @@ function Keybind.Create(ctx: any, options: KeybindOptions)
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		ZIndex = 6,
-		Theme = {
-			BackgroundColor3 = "Surface",
-			BackgroundTransparency = "CardAlpha",
-		},
+		Theme = { BackgroundColor3 = "Surface" },
 		Parent = parentContainer,
 	}, {
-		Creator.Corner(16),
-		Creator.Padding(15, 18, 15, 18),
+		Creator.Corner(8),
+		Creator.Padding(11, 14, 11, 14),
 	})
 
-	local stroke = Creator.Stroke("Stroke", 1, 0.25)
+	local stroke = Creator.Stroke("Stroke", 1, 0)
 	stroke.Parent = card
 
 	local textWrap = Creator.New("Frame", {
 		Name = "TextWrap",
-		Size = UDim2.new(1, -84, 0, 0),
+		Size = UDim2.new(1, -80, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 7,
@@ -108,8 +105,8 @@ function Keybind.Create(ctx: any, options: KeybindOptions)
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		Text = titleText,
-		Font = Enum.Font.GothamBold,
-		TextSize = 14,
+		Font = Enum.Font.GothamMedium,
+		TextSize = 13,
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 7,
@@ -129,7 +126,7 @@ function Keybind.Create(ctx: any, options: KeybindOptions)
 			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			ZIndex = 7,
-			Theme = { TextColor3 = "TextSecondary" },
+			Theme = { TextColor3 = "TextMuted" },
 			Parent = textWrap,
 		})
 	end
@@ -139,7 +136,7 @@ function Keybind.Create(ctx: any, options: KeybindOptions)
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, 0, 0.5, 0),
 		AutomaticSize = Enum.AutomaticSize.X,
-		Size = UDim2.fromOffset(58, 28),
+		Size = UDim2.fromOffset(52, 24),
 		Text = formatKey(key),
 		Font = Enum.Font.GothamBold,
 		TextSize = 11,
@@ -150,11 +147,11 @@ function Keybind.Create(ctx: any, options: KeybindOptions)
 		},
 		Parent = card,
 	}, {
-		Creator.Corner(9),
-		Creator.Padding(0, 12, 0, 12),
+		Creator.Corner(6),
+		Creator.Padding(0, 10, 0, 10),
 	})
 
-	local pillStroke = Creator.Stroke("Stroke", 1, 0.15)
+	local pillStroke = Creator.Stroke("StrokeStrong", 1, 0.1)
 	pillStroke.Parent = bindBtn
 
 	local function renderPill()

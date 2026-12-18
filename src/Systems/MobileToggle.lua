@@ -25,20 +25,20 @@ function MobileToggle.Create(screenGui: ScreenGui, maid: any, options: MobileTog
 		Name = "VesperMobileToggle",
 		AnchorPoint = Vector2.new(0, 0),
 		Position = options.Position or UDim2.new(0, 22, 1, -74),
-		Size = UDim2.fromOffset(50, 50),
+		Size = UDim2.fromOffset(48, 48),
+		BackgroundTransparency = 0.04,
 		Text = "",
 		ZIndex = 130,
 		Theme = {
-			BackgroundColor3 = "Rail",
-			BackgroundTransparency = "RailAlpha",
+			BackgroundColor3 = "Section",
 		},
 		Parent = screenGui,
 	}, {
 		Creator.PillCorner(),
-		Creator.GlassRim(1.3),
+		Creator.Stroke("StrokeStrong", 1.2, 0.1),
 	})
 
-	Creator.AmbientShadow(btn, 25, true)
+	Creator.AmbientShadow(btn, 24, true)
 
 	local orbScale = Creator.New("UIScale", {
 		Scale = 1,

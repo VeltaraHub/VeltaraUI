@@ -1,5 +1,5 @@
 -- VesperUI :: Components/Tab.lua
--- Floating Icon Rail button + 2-column Bento scrollable page with smooth rising entrance choreography.
+-- Clean left sidebar tab item (with icon + label + icon-only collapse support) + 2-column Bento canvas.
 
 local Creator = require(script.Parent.Parent.Core.Creator)
 local Animator = require(script.Parent.Parent.Core.Animator)
@@ -8,6 +8,7 @@ local Normalize = require(script.Parent.Parent.Core.Normalize)
 local ThemeManager = require(script.Parent.Parent.Themes.ThemeManager)
 
 local Section = require(script.Parent.Section)
+local Label = require(script.Parent.Label)
 local Paragraph = require(script.Parent.Paragraph)
 local Divider = require(script.Parent.Divider)
 local Button = require(script.Parent.Button)
@@ -23,6 +24,7 @@ Tab.__index = Tab
 
 export type TabOptions = {
 	Title: string?,
+	Name: string?,
 	Icon: string?,
 	Columns: number?,
 }
@@ -88,28 +90,44 @@ function Tab.Create(window: any, optionsOrTitle: (TabOptions | string)?)
 	self._active = false
 	self._searchItems = {}
 
-	-- Circular icon button inside the Detached Floating Icon Rail (38x38)
+	-- Clean sidebar navigation row (matches reference: 34px tall, icon + crisp label, subtle rounded pill)
 	local navBtn = Creator.New("TextButton", {
-		Name = "RailTab_" .. titleText,
-		Size = UDim2.fromOffset(38, 38),
+		Name = "TabBtn_" .. titleText,
+		Size = UDim2.new(1, 0, 0, 34),
 		BackgroundTransparency = 1,
 		Text = "",
-		ZIndex = 8,
-		Theme = { BackgroundColor3 = "Input" },
-		Parent = window._railList,
+		ClipsDescendants = true,
+		ZIndex = 7,
+		Theme = { BackgroundColor3 = "AccentSoft" },
+		Parent = window._tabList,
 	}, {
-		Creator.PillCorner(),
+		Creator.Corner(7),
+		Creator.Padding(0, 10, 0, 11),
 	})
 
-	local navIcon = Icons.Create(options.Icon or "grid", 17, ThemeManager.Get("TextSecondary"), 10)
-	navIcon.AnchorPoint = Vector2.new(0.5, 0.5)
-	navIcon.Position = UDim2.fromScale(0.5, 0.5)
+	local navIcon = Icons.Create(options.Icon or "grid", 15, ThemeManager.Get("TextSecondary"), 8)
+	navIcon.AnchorPoint = Vector2.new(0, 0.5)
+	navIcon.Position = UDim2.new(0, 0, 0.5, 0)
 	navIcon.Parent = navBtn
 
-	-- Attach crisp hover tooltip showing the tab title
+	local navLabel = Creator.New("TextLabel", {
+		Name = "Title",
+		Position = UDim2.fromOffset(24, 0),
+		Size = UDim2.new(1, -24, 1, 0),
+		BackgroundTransparency = 1,
+		Text = titleText,
+		Font = Enum.Font.GothamMedium,
+		TextSize = 13,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		ZIndex = 8,
+		Theme = { TextColor3 = "TextSecondary" },
+		Parent = navBtn,
+	})
+
 	window._tooltip:Attach(navBtn, titleText)
 
-	-- Scrollable Bento page inside the Frameless Glass Workspace
+	-- Scrollable 2-Column Bento page
 	local page = Creator.New("ScrollingFrame", {
 		Name = "Page_" .. titleText,
 		Size = UDim2.fromScale(1, 1),
@@ -121,22 +139,23 @@ function Tab.Create(window: any, optionsOrTitle: (TabOptions | string)?)
 		Visible = false,
 		BorderSizePixel = 0,
 		ZIndex = 5,
-		Theme = { ScrollBarImageColor3 = "Stroke" },
+		Theme = { ScrollBarImageColor3 = "StrokeStrong" },
 		Parent = window._pageHost,
 	}, {
-		Creator.Padding(10, 24, 24, 24),
+		Creator.Padding(16, 18, 22, 18),
 	})
 
 	local pageLayout = Creator.List(14)
 	pageLayout.Parent = page
 
 	pageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-		page.CanvasSize = UDim2.fromOffset(0, pageLayout.AbsoluteContentSize.Y + 34)
+		page.CanvasSize = UDim2.fromOffset(0, pageLayout.AbsoluteContentSize.Y + 40)
 	end)
 
 	navBtn.MouseEnter:Connect(function()
 		if not self._active then
-			Animator.Tween(navBtn, { BackgroundTransparency = 0.35 }, "Snappy")
+			Animator.Tween(navBtn, { BackgroundColor3 = ThemeManager.Get("SurfaceHover"), BackgroundTransparency = 0.25 }, "Snappy")
+			Animator.Tween(navLabel, { TextColor3 = ThemeManager.Get("Text") }, "Snappy")
 			Icons.SetColor(navIcon, ThemeManager.Get("Text"))
 		end
 	end)
@@ -144,15 +163,12 @@ function Tab.Create(window: any, optionsOrTitle: (TabOptions | string)?)
 	navBtn.MouseLeave:Connect(function()
 		if not self._active then
 			Animator.Tween(navBtn, { BackgroundTransparency = 1 }, "Snappy")
+			Animator.Tween(navLabel, { TextColor3 = ThemeManager.Get("TextSecondary") }, "Snappy")
 			Icons.SetColor(navIcon, ThemeManager.Get("TextSecondary"))
 		end
 	end)
 
 	navBtn.MouseButton1Click:Connect(function()
-		Animator.PressBounce(navBtn, 0.9)
-		if window._minimized then
-			window:SetMinimized(false)
-		end
 		window:SelectTab(self)
 	end)
 
@@ -160,7 +176,7 @@ function Tab.Create(window: any, optionsOrTitle: (TabOptions | string)?)
 		self:_renderActive(true)
 	end))
 
-	-- Adaptive 2-column Bento layout resolver
+	-- Adaptive 2-column Bento resolver (places Section cards & standalone items cleanly into Left/Right columns)
 	local activeGroup: any = nil
 	local function resolveParent(itemOpts: { FullWidth: boolean?, Column: ("Left" | "Right")? }?): Instance
 		if columns <= 1 or (itemOpts and itemOpts.FullWidth) then
@@ -190,6 +206,7 @@ function Tab.Create(window: any, optionsOrTitle: (TabOptions | string)?)
 
 	self._navBtn = navBtn
 	self._navIcon = navIcon
+	self._navLabel = navLabel
 	self._page = page
 
 	self._ctx = {
@@ -211,13 +228,25 @@ function Tab.Create(window: any, optionsOrTitle: (TabOptions | string)?)
 	return self
 end
 
+function Tab:_setCollapsed(collapsed: boolean)
+	self._navLabel.Visible = not collapsed
+end
+
 function Tab:_renderActive(instant: boolean?)
 	local preset = if instant then "Instant" else "Snappy"
 	if self._active then
-		Animator.Tween(self._navBtn, { BackgroundTransparency = 1 }, preset)
-		Icons.SetColor(self._navIcon, ThemeManager.Get("TextOnAccent"))
+		Animator.Tween(self._navBtn, {
+			BackgroundColor3 = ThemeManager.Get("AccentSoft"),
+			BackgroundTransparency = 0,
+		}, preset)
+		Animator.Tween(self._navLabel, { TextColor3 = ThemeManager.Get("Text") }, preset)
+		Icons.SetColor(self._navIcon, ThemeManager.Get("Text"))
 	else
-		Animator.Tween(self._navBtn, { BackgroundTransparency = 1 }, preset)
+		Animator.Tween(self._navBtn, {
+			BackgroundColor3 = ThemeManager.Get("SurfaceHover"),
+			BackgroundTransparency = 1,
+		}, preset)
+		Animator.Tween(self._navLabel, { TextColor3 = ThemeManager.Get("TextSecondary") }, preset)
 		Icons.SetColor(self._navIcon, ThemeManager.Get("TextSecondary"))
 	end
 end
@@ -227,7 +256,7 @@ function Tab:_setActive(active: boolean)
 	self:_renderActive(false)
 	if active then
 		self._page.Visible = true
-		self._page.Position = UDim2.fromOffset(0, 12)
+		self._page.Position = UDim2.fromOffset(0, 8)
 		Animator.Tween(self._page, { Position = UDim2.fromOffset(0, 0) }, "Smooth")
 	else
 		self._page.Visible = false
@@ -245,6 +274,10 @@ end
 
 function Tab:AddSection(optionsOrTitle: (Section.SectionOptions | string)?)
 	return Section.Create(self._ctx, optionsOrTitle)
+end
+
+function Tab:AddLabel(optionsOrText)
+	return Label.Create(self._ctx, optionsOrText)
 end
 
 function Tab:AddParagraph(options)
@@ -285,6 +318,7 @@ end
 
 -- Luna / Rayfield friendly Create* aliases
 Tab.CreateSection = Tab.AddSection
+Tab.CreateLabel = Tab.AddLabel
 Tab.CreateParagraph = Tab.AddParagraph
 Tab.CreateDivider = Tab.AddDivider
 Tab.CreateButton = Tab.AddButton

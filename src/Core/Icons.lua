@@ -297,6 +297,75 @@ function Icons.Create(nameOrAsset: string?, size: number, color: Color3, zIndex:
 		makeBar(container, UDim2.fromOffset(len, stroke), UDim2.fromScale(0.5, 0.72), 0, color, z)
 		return container
 
+	elseif key == "calendar" or key == "events" then
+		-- Clean calendar box with header bar & two top rings
+		local r = UDim.new(0, 2)
+		makeRing(container, UDim2.fromOffset(math.floor(size * 0.78), math.floor(size * 0.72)), UDim2.fromScale(0.5, 0.56), stroke, color, z, r)
+		makeBar(container, UDim2.fromOffset(math.floor(size * 0.74), stroke), UDim2.fromScale(0.5, 0.40), 0, color, z)
+		makeBar(container, UDim2.fromOffset(stroke, math.floor(size * 0.22)), UDim2.fromScale(0.32, 0.20), 0, color, z)
+		makeBar(container, UDim2.fromOffset(stroke, math.floor(size * 0.22)), UDim2.fromScale(0.68, 0.20), 0, color, z)
+		return container
+
+	elseif key == "gift" then
+		-- Clean gift box with vertical ribbon & bow loops
+		local r = UDim.new(0, 2)
+		makeRing(container, UDim2.fromOffset(math.floor(size * 0.76), math.floor(size * 0.62)), UDim2.fromScale(0.5, 0.60), stroke, color, z, r)
+		makeBar(container, UDim2.fromOffset(stroke, math.floor(size * 0.62)), UDim2.fromScale(0.5, 0.60), 0, color, z)
+		makeBar(container, UDim2.fromOffset(math.floor(size * 0.80), stroke), UDim2.fromScale(0.5, 0.46), 0, color, z)
+		makeRing(container, UDim2.fromOffset(math.floor(size * 0.26), math.floor(size * 0.22)), UDim2.fromScale(0.38, 0.22), stroke, color, z)
+		makeRing(container, UDim2.fromOffset(math.floor(size * 0.26), math.floor(size * 0.22)), UDim2.fromScale(0.62, 0.22), stroke, color, z)
+		return container
+
+	elseif key == "snowflake" or key == "snow" then
+		-- Crisp 6-spoke snowflake star
+		local len = math.max(9, math.floor(size * 0.84))
+		local s = math.max(1.3, stroke * 0.9)
+		makeBar(container, UDim2.fromOffset(len, s), UDim2.fromScale(0.5, 0.5), 0, color, z)
+		makeBar(container, UDim2.fromOffset(len, s), UDim2.fromScale(0.5, 0.5), 60, color, z)
+		makeBar(container, UDim2.fromOffset(len, s), UDim2.fromScale(0.5, 0.5), -60, color, z)
+		return container
+
+	elseif key == "collapse" then
+		-- 4 inward corner chevrons (exact match to topbar collapse button in reference!)
+		local arm = math.max(3.5, math.floor(size * 0.28))
+		local s = math.max(1.3, stroke * 0.9)
+		makeBar(container, UDim2.fromOffset(arm, s), UDim2.fromScale(0.30, 0.36), 0, color, z)
+		makeBar(container, UDim2.fromOffset(s, arm), UDim2.fromScale(0.36, 0.30), 0, color, z)
+		makeBar(container, UDim2.fromOffset(arm, s), UDim2.fromScale(0.70, 0.36), 0, color, z)
+		makeBar(container, UDim2.fromOffset(s, arm), UDim2.fromScale(0.64, 0.30), 0, color, z)
+		makeBar(container, UDim2.fromOffset(arm, s), UDim2.fromScale(0.30, 0.64), 0, color, z)
+		makeBar(container, UDim2.fromOffset(s, arm), UDim2.fromScale(0.36, 0.70), 0, color, z)
+		makeBar(container, UDim2.fromOffset(arm, s), UDim2.fromScale(0.70, 0.64), 0, color, z)
+		makeBar(container, UDim2.fromOffset(s, arm), UDim2.fromScale(0.64, 0.70), 0, color, z)
+		return container
+
+	elseif key == "moon" or key == "crescent" then
+		-- Clean crescent moon ring + inner accent
+		makeRing(container, UDim2.fromOffset(math.floor(size * 0.80), math.floor(size * 0.80)), UDim2.fromScale(0.5, 0.5), math.max(2, stroke * 1.2), color, z)
+		makeBar(container, UDim2.fromOffset(math.floor(size * 0.26), math.floor(size * 0.26)), UDim2.fromScale(0.68, 0.34), 45, color, z + 1)
+		return container
+
+	elseif key == "changelog" or key == "file" or key == "doc" then
+		local r = UDim.new(0, 2)
+		makeRing(container, UDim2.fromOffset(math.floor(size * 0.68), math.floor(size * 0.82)), UDim2.fromScale(0.5, 0.5), stroke, color, z, r)
+		makeBar(container, UDim2.fromOffset(math.floor(size * 0.38), math.max(1.2, stroke * 0.8)), UDim2.fromScale(0.5, 0.36), 0, color, z)
+		makeBar(container, UDim2.fromOffset(math.floor(size * 0.38), math.max(1.2, stroke * 0.8)), UDim2.fromScale(0.5, 0.52), 0, color, z)
+		makeBar(container, UDim2.fromOffset(math.floor(size * 0.26), math.max(1.2, stroke * 0.8)), UDim2.fromScale(0.44, 0.68), 0, color, z)
+		return container
+
+	elseif key == "webhook" or key == "chat" or key == "message" then
+		local r = UDim.new(0, 3)
+		makeRing(container, UDim2.fromOffset(math.floor(size * 0.78), math.floor(size * 0.62)), UDim2.fromScale(0.5, 0.44), stroke, color, z, r)
+		makeBar(container, UDim2.fromOffset(math.floor(size * 0.24), stroke), UDim2.fromScale(0.32, 0.80), -35, color, z)
+		return container
+
+	elseif key == "map" or key == "teleport" then
+		local r = UDim.new(0, 2)
+		makeRing(container, UDim2.fromOffset(math.floor(size * 0.80), math.floor(size * 0.66)), UDim2.fromScale(0.5, 0.5), stroke, color, z, r)
+		makeBar(container, UDim2.fromOffset(stroke, math.floor(size * 0.62)), UDim2.fromScale(0.38, 0.5), 0, color, z)
+		makeBar(container, UDim2.fromOffset(stroke, math.floor(size * 0.62)), UDim2.fromScale(0.62, 0.5), 0, color, z)
+		return container
+
 	elseif key == "resize" then
 		makeBar(container, UDim2.fromOffset(math.floor(size * 0.68), 1.5), UDim2.fromScale(0.52, 0.52), -45, color, z)
 		makeBar(container, UDim2.fromOffset(math.floor(size * 0.38), 1.5), UDim2.fromScale(0.68, 0.68), -45, color, z)

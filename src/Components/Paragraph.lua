@@ -1,5 +1,5 @@
 -- VesperUI :: Components/Paragraph.lua
--- Airy Liquid Glass informational card (full-width by default, or Bento column).
+-- Crisp Midnight Slate informational card with optional icon & badge.
 
 local Creator = require(script.Parent.Parent.Core.Creator)
 local Icons = require(script.Parent.Parent.Core.Icons)
@@ -19,8 +19,7 @@ function Paragraph.Create(ctx: any, options: {
 	local titleText = options.Title or "Information"
 	local contentText = options.Content or ""
 	local accentStyle = options.Accent == true
-	local fullWidth = if options.FullWidth ~= nil then options.FullWidth else (options.Column == nil)
-	local parentContainer = if ctx.ResolveParent then ctx.ResolveParent({ FullWidth = fullWidth, Column = options.Column }) else ctx.Container
+	local parentContainer = if ctx.ResolveParent then ctx.ResolveParent(options) else ctx.Container
 
 	local card = Creator.New("Frame", {
 		Name = "Paragraph_" .. titleText,
@@ -29,32 +28,20 @@ function Paragraph.Create(ctx: any, options: {
 		ZIndex = 6,
 		Theme = {
 			BackgroundColor3 = if accentStyle then "AccentSoft" else "Surface",
-			BackgroundTransparency = "CardAlpha",
 		},
 		Parent = parentContainer,
 	}, {
-		Creator.Corner(16),
-		Creator.Stroke(if accentStyle then "Accent" else "Stroke", 1, if accentStyle then 0.78 else 0.3),
-		Creator.Padding(14, 18, 14, 18),
+		Creator.Corner(8),
+		Creator.Stroke(if accentStyle then "Accent" else "Stroke", 1, if accentStyle then 0.6 else 0),
+		Creator.Padding(11, 14, 11, 14),
 	})
 
 	local leftOffset = 0
 	if options.Icon then
-		local iconCircle = Creator.New("Frame", {
-			Name = "IconCircle",
-			Size = UDim2.fromOffset(30, 30),
-			Position = UDim2.fromOffset(0, 1),
-			ZIndex = 7,
-			Theme = { BackgroundColor3 = if accentStyle then "Accent" else "AccentSoft" },
-			Parent = card,
-		}, {
-			Creator.PillCorner(),
-		})
-		local ico = Icons.Create(options.Icon, 14, ThemeManager.Get(if accentStyle then "TextOnAccent" else "Accent"), 8)
-		ico.AnchorPoint = Vector2.new(0.5, 0.5)
-		ico.Position = UDim2.fromScale(0.5, 0.5)
-		ico.Parent = iconCircle
-		leftOffset = 40
+		local ico = Icons.Create(options.Icon, 14, ThemeManager.Get(if accentStyle then "Accent" else "TextSecondary"), 8)
+		ico.Position = UDim2.fromOffset(0, 2)
+		ico.Parent = card
+		leftOffset = 22
 	end
 
 	local body = Creator.New("Frame", {
@@ -71,7 +58,7 @@ function Paragraph.Create(ctx: any, options: {
 
 	local titleRow = Creator.New("Frame", {
 		Name = "TitleRow",
-		Size = UDim2.new(1, 0, 0, 20),
+		Size = UDim2.new(1, 0, 0, 18),
 		BackgroundTransparency = 1,
 		ZIndex = 7,
 		Parent = body,
@@ -79,11 +66,11 @@ function Paragraph.Create(ctx: any, options: {
 
 	local titleLabel = Creator.New("TextLabel", {
 		Name = "Title",
-		Size = UDim2.new(1, if options.Badge then -72 else 0, 1, 0),
+		Size = UDim2.new(1, if options.Badge then -68 else 0, 1, 0),
 		BackgroundTransparency = 1,
 		Text = titleText,
 		Font = Enum.Font.GothamBold,
-		TextSize = 14,
+		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 7,
@@ -97,10 +84,10 @@ function Paragraph.Create(ctx: any, options: {
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, 0, 0.5, 0),
 			AutomaticSize = Enum.AutomaticSize.X,
-			Size = UDim2.fromOffset(0, 20),
+			Size = UDim2.fromOffset(0, 18),
 			Text = options.Badge,
 			Font = Enum.Font.GothamBold,
-			TextSize = 10,
+			TextSize = 9,
 			ZIndex = 8,
 			Theme = {
 				BackgroundColor3 = "AccentSoft",
@@ -108,8 +95,8 @@ function Paragraph.Create(ctx: any, options: {
 			},
 			Parent = titleRow,
 		}, {
-			Creator.PillCorner(),
-			Creator.Padding(0, 8, 0, 8),
+			Creator.Corner(5),
+			Creator.Padding(0, 7, 0, 7),
 		})
 	end
 
@@ -120,7 +107,7 @@ function Paragraph.Create(ctx: any, options: {
 		BackgroundTransparency = 1,
 		Text = contentText,
 		Font = Enum.Font.Gotham,
-		TextSize = 12,
+		TextSize = 11,
 		TextWrapped = true,
 		LineHeight = 1.3,
 		RichText = true,

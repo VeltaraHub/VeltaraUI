@@ -49,7 +49,7 @@ function ColorPicker.Create(ctx: any, options: ColorPickerOptions)
 	local titleText = options.Title or "Accent Color"
 	local descText = options.Description or ""
 	local allowAlpha = options.AllowAlpha == true
-	local isOpen = if options.Expanded == nil then true else options.Expanded
+	local isOpen = if options.Expanded == nil then false else options.Expanded
 	local callback = options.Callback
 	local changedSignal = Signal.new()
 	local parentContainer = if ctx.ResolveParent then ctx.ResolveParent(options) else ctx.Container
@@ -58,31 +58,27 @@ function ColorPicker.Create(ctx: any, options: ColorPickerOptions)
 	local hue, sat, val = initialColor:ToHSV()
 	local alphaVal = math.clamp(options.Transparency or 0, 0, 1)
 
-	local collapsedHeight = 56
-	local openHeight = if allowAlpha then 224 else 198
+	local collapsedHeight = 46
+	local openHeight = if allowAlpha then 212 else 188
 
 	local card = Creator.New("Frame", {
 		Name = "ColorPicker_" .. titleText,
 		Size = UDim2.new(1, 0, 0, if isOpen then openHeight else collapsedHeight),
 		ClipsDescendants = true,
 		ZIndex = 6,
-		Theme = {
-			BackgroundColor3 = "Surface",
-			BackgroundTransparency = "CardAlpha",
-		},
+		Theme = { BackgroundColor3 = "Surface" },
 		Parent = parentContainer,
 	}, {
-		Creator.Corner(16),
-		Creator.Padding(14, 18, 14, 18),
+		Creator.Corner(8),
+		Creator.Padding(10, 14, 10, 14),
 	})
 
-	local stroke = Creator.Stroke("Stroke", 1, 0.25)
+	local stroke = Creator.Stroke("Stroke", 1, 0)
 	stroke.Parent = card
 
-	-- Header row: Title on left, editable #HEX + live circle dot pill on right (matches Concept 4!)
 	local headerBtn = Creator.New("TextButton", {
 		Name = "Header",
-		Size = UDim2.new(1, 0, 0, 28),
+		Size = UDim2.new(1, 0, 0, 26),
 		BackgroundTransparency = 1,
 		Text = "",
 		ZIndex = 8,
@@ -91,11 +87,11 @@ function ColorPicker.Create(ctx: any, options: ColorPickerOptions)
 
 	local titleLabel = Creator.New("TextLabel", {
 		Name = "Title",
-		Size = UDim2.new(1, -112, 1, 0),
+		Size = UDim2.new(1, -106, 1, 0),
 		BackgroundTransparency = 1,
 		Text = titleText,
-		Font = Enum.Font.GothamBold,
-		TextSize = 14,
+		Font = Enum.Font.GothamMedium,
+		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 8,
@@ -107,14 +103,14 @@ function ColorPicker.Create(ctx: any, options: ColorPickerOptions)
 		Name = "HexPill",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, 0, 0.5, 0),
-		Size = UDim2.fromOffset(102, 26),
+		Size = UDim2.fromOffset(96, 24),
 		ZIndex = 9,
 		Theme = { BackgroundColor3 = "Input" },
 		Parent = headerBtn,
 	}, {
-		Creator.PillCorner(),
-		Creator.Stroke("Stroke", 1, 0.25),
-		Creator.Padding(0, 8, 0, 10),
+		Creator.Corner(6),
+		Creator.Stroke("Stroke", 1, 0),
+		Creator.Padding(0, 7, 0, 8),
 	})
 
 	local hexInput = Creator.New("TextBox", {

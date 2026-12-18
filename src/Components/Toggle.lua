@@ -1,5 +1,5 @@
 -- VesperUI :: Components/Toggle.lua
--- Elevated Liquid Glass Bento Toggle card with crisp iOS/visionOS cobalt pill switch & spring thumb.
+-- Crisp Midnight Slate toggle row matching reference: subtle bordered card + clean pill switch & white thumb.
 
 local Creator = require(script.Parent.Parent.Core.Creator)
 local Animator = require(script.Parent.Parent.Core.Animator)
@@ -38,28 +38,25 @@ function Toggle.Create(ctx: any, options: ToggleOptions)
 		Text = "",
 		ClipsDescendants = true,
 		ZIndex = 6,
-		Theme = {
-			BackgroundColor3 = "Surface",
-			BackgroundTransparency = "CardAlpha",
-		},
+		Theme = { BackgroundColor3 = "Surface" },
 		Parent = parentContainer,
 	}, {
-		Creator.Corner(16),
-		Creator.Padding(16, 18, 16, 18),
+		Creator.Corner(8),
+		Creator.Padding(11, 14, 11, 14),
 	})
 
-	local stroke = Creator.Stroke("Stroke", 1, 0.35)
+	local stroke = Creator.Stroke("Stroke", 1, 0)
 	stroke.Parent = card
 
 	local textWrap = Creator.New("Frame", {
 		Name = "TextWrap",
-		Size = UDim2.new(1, -60, 0, 0),
+		Size = UDim2.new(1, -54, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 7,
 		Parent = card,
 	}, {
-		Creator.List(4),
+		Creator.List(3),
 	})
 
 	local titleLabel = Creator.New("TextLabel", {
@@ -68,8 +65,8 @@ function Toggle.Create(ctx: any, options: ToggleOptions)
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		Text = titleText,
-		Font = Enum.Font.GothamBold,
-		TextSize = 14,
+		Font = Enum.Font.GothamMedium,
+		TextSize = 13,
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 7,
@@ -84,51 +81,50 @@ function Toggle.Create(ctx: any, options: ToggleOptions)
 		BackgroundTransparency = 1,
 		Text = descText,
 		Font = Enum.Font.Gotham,
-		TextSize = 12,
+		TextSize = 11,
 		TextWrapped = true,
 		LineHeight = 1.25,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Visible = hasDesc,
 		ZIndex = 7,
-		Theme = { TextColor3 = "TextSecondary" },
+		Theme = { TextColor3 = "TextMuted" },
 		Parent = textWrap,
 	})
 
-	-- Crisp Apple-style pill toggle (46x26)
+	-- Clean pill switch (42x22) matching reference
 	local track = Creator.New("Frame", {
 		Name = "Track",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, 0, 0.5, 0),
-		Size = UDim2.fromOffset(46, 26),
+		Size = UDim2.fromOffset(42, 22),
 		ZIndex = 8,
 		Parent = card,
 	}, {
 		Creator.PillCorner(),
 	})
 
-	local trackStroke = Creator.Stroke("Stroke", 1, 0.35)
+	local trackStroke = Creator.Stroke("StrokeStrong", 1, 0.1)
 	trackStroke.Parent = track
 
 	local thumb = Creator.New("Frame", {
 		Name = "Thumb",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 3, 0.5, 0),
-		Size = UDim2.fromOffset(20, 20),
+		Size = UDim2.fromOffset(16, 16),
 		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 		ZIndex = 9,
 		Parent = track,
 	}, {
 		Creator.PillCorner(),
-		Creator.Stroke("Shadow", 1, 0.88),
 	})
 
 	local lockOverlay = Creator.New("Frame", {
 		Name = "LockOverlay",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 0.5,
+		BackgroundTransparency = 0.55,
 		Visible = locked,
 		ZIndex = 12,
-		Theme = { BackgroundColor3 = "Glass" },
+		Theme = { BackgroundColor3 = "Canvas" },
 		Parent = card,
 	})
 
@@ -137,16 +133,12 @@ function Toggle.Create(ctx: any, options: ToggleOptions)
 		local colorPreset = if instant then "Instant" else "Snappy"
 		if value then
 			Animator.Tween(track, { BackgroundColor3 = ThemeManager.Get("Accent") }, colorPreset)
-			Animator.Tween(trackStroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.45 }, colorPreset)
-			Animator.Tween(thumb, {
-				Position = UDim2.new(0, 23, 0.5, 0),
-			}, preset)
+			Animator.Tween(trackStroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.35 }, colorPreset)
+			Animator.Tween(thumb, { Position = UDim2.new(0, 23, 0.5, 0) }, preset)
 		else
-			Animator.Tween(track, { BackgroundColor3 = ThemeManager.Get("Divider") }, colorPreset)
-			Animator.Tween(trackStroke, { Color = ThemeManager.Get("Stroke"), Transparency = 0.25 }, colorPreset)
-			Animator.Tween(thumb, {
-				Position = UDim2.new(0, 3, 0.5, 0),
-			}, preset)
+			Animator.Tween(track, { BackgroundColor3 = ThemeManager.Get("Input") }, colorPreset)
+			Animator.Tween(trackStroke, { Color = ThemeManager.Get("StrokeStrong"), Transparency = 0.1 }, colorPreset)
+			Animator.Tween(thumb, { Position = UDim2.new(0, 3, 0.5, 0) }, preset)
 		end
 	end
 
@@ -164,12 +156,12 @@ function Toggle.Create(ctx: any, options: ToggleOptions)
 			return
 		end
 		Animator.Tween(card, { BackgroundColor3 = ThemeManager.Get("SurfaceHover") }, "Snappy")
-		Animator.Tween(stroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.6 }, "Snappy")
+		Animator.Tween(stroke, { Color = ThemeManager.Get("StrokeStrong") }, "Snappy")
 	end)
 
 	card.MouseLeave:Connect(function()
 		Animator.Tween(card, { BackgroundColor3 = ThemeManager.Get("Surface") }, "Snappy")
-		Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke"), Transparency = 0.35 }, "Snappy")
+		Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke") }, "Snappy")
 	end)
 
 	local api = {

@@ -51,19 +51,19 @@ function KeySystem.ShowSplash(options: SplashOptions)
 		Name = "SplashGlass",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(316, 138),
+		Size = UDim2.fromOffset(316, 134),
+		BackgroundTransparency = 0.02,
 		ZIndex = 5,
 		Theme = {
-			BackgroundColor3 = "Glass",
-			BackgroundTransparency = "RailAlpha",
+			BackgroundColor3 = "Canvas",
 		},
 		Parent = gui,
 	}, {
-		Creator.Corner(22),
-		Creator.GlassRim(1.3),
+		Creator.Corner(12),
+		Creator.Stroke("StrokeStrong", 1, 0.1),
 		Creator.Padding(20, 22, 18, 22),
 	})
-	Creator.AmbientShadow(card, 22)
+	Creator.AmbientShadow(card, 12)
 
 	local scale = Creator.New("UIScale", {
 		Scale = 0.88,
@@ -208,19 +208,19 @@ function KeySystem.Prompt(options: KeySystemOptions): (boolean, string?)
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.new(0, 404, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 0.02,
 		ZIndex = 5,
 		Theme = {
-			BackgroundColor3 = "Glass",
-			BackgroundTransparency = "RailAlpha",
+			BackgroundColor3 = "Canvas",
 		},
 		Parent = backdrop,
 	}, {
-		Creator.Corner(22),
-		Creator.GlassRim(1.35),
-		Creator.Padding(24, 26, 24, 26),
+		Creator.Corner(12),
+		Creator.Stroke("StrokeStrong", 1, 0.1),
+		Creator.Padding(22, 24, 22, 24),
 		Creator.List(14),
 	})
-	Creator.AmbientShadow(card, 22)
+	Creator.AmbientShadow(card, 12)
 
 	local cardScale = Creator.New("UIScale", {
 		Scale = 0.9,
@@ -375,13 +375,13 @@ function KeySystem.Prompt(options: KeySystemOptions): (boolean, string?)
 			TextSize = 12,
 			ZIndex = 7,
 			Theme = {
-				BackgroundColor3 = "Surface",
+				BackgroundColor3 = "Section",
 				TextColor3 = "Text",
 			},
 			Parent = btnRow,
 		}, {
-			Creator.PillCorner(),
-			Creator.Stroke("Stroke", 1, 0.15),
+			Creator.Corner(8),
+			Creator.Stroke("Stroke", 1, 0.1),
 		})
 		getKeyBtn.MouseEnter:Connect(function()
 			Animator.Tween(getKeyBtn, { BackgroundColor3 = ThemeManager.Get("SurfaceHover") }, "Snappy")
@@ -413,7 +413,7 @@ function KeySystem.Prompt(options: KeySystemOptions): (boolean, string?)
 		},
 		Parent = btnRow,
 	}, {
-		Creator.PillCorner(),
+		Creator.Corner(8),
 	})
 
 	verifyBtn.MouseEnter:Connect(function()

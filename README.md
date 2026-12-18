@@ -1,21 +1,20 @@
-# VesperUI
+# VesperUI v3.0
 
-> **Liquid Glass + Floating Icon Rail + Bento Grid UI Library for Roblox**  
-> Built for effortless 10-second setup (full Luna/Rayfield & Fluent/WindUI syntax support) with an original Apple visionOS / macOS Sequoia translucent glass aesthetic.
+> **Midnight Slate Bento Dashboard UI Library for Roblox**  
+> Razor-sharp real-time Roblox rendering, 2-column Bento Section Cards, collapsible dotted-grip sidebar, pipe-separated topbar, and effortless Luna/Rayfield + Fluent/WindUI syntax compatibility.
 
-![VesperUI Preview](assets/vesper_preview.jpg)
+![VesperUI v3.0 Preview](assets/vesper_preview.jpg)
 
 ---
 
 ## Highlights
 
-- **Detached Floating Icon Rail** — No bulky opaque left sidebar. A frosted glass capsule floats beside your workspace with a gliding circular accent orb, hover tooltips, online status dot, and **Collapse-to-Rail** mode.
-- **Frameless Liquid Glass + 2-Column Bento Grid** — Elevated frosted cards flow cleanly into an adaptive 2-column Bento layout (`Column = "Left" | "Right"` or `FullWidth = true`). Expanding a Dropdown or ColorPicker never distorts the opposite column.
-- **Effortless, Forgiving API** — Works with **both** Luna/Rayfield (`CreateToggle`, `Name`, `CurrentValue`, `Range`, `Options`, `CurrentBind`) **and** Fluent/WindUI (`AddToggle`, `Title`, `Default`, `Min`/`Max`, `Values`) conventions. Every user callback is safely `pcall`-wrapped so script bugs never freeze the UI.
-- **Zero-Code Auto-Saving** — Enable `ConfigurationSaving = { Enabled = true }` inside `CreateWindow` and every `Flag` auto-saves (debounced) and auto-loads on launch.
-- **1-Line `CreateHomeTab`** — Instant Bento dashboard with player greeting, live FPS & Ping telemetry, 1-click Discord invite copy, changelog, and quick theme switcher.
-- **6 Live-Tweening Glass Themes** — `Alabaster` *(default)*, `Glacier`, `Porcelain`, `Graphite` *(dark glass)*, `Obsidian` *(champagne gold)*, and `Noir` *(signal vermilion)*.
-- **Mobile & Touch Ready** — Touch drag everywhere (window, rail, sliders, HSV color picker, resize handle), responsive viewport `UIScale`, and a draggable floating glass toggle orb.
+- **Crisp Deep Midnight Slate Design (`#0E141B`)** — Almost solid high-contrast slate surfaces with whisper-thin hairline borders (`#202C3A`) and Arctic Sky Blue (`#38BDF8`) highlights — stays razor-sharp over any busy 3D Roblox map.
+- **2-Column Bento Section Cards** — Every `Section` renders as a clean bordered card inside a 2-column adaptive Bento grid (`Column = "Left" | "Right"` or `FullWidth = true`).
+- **Collapsible Sidebar with Dotted Grip** — Click the signature 6-dot grip pill on the sidebar border to smoothly collapse the sidebar into a slim icon-only rail.
+- **Pipe-Separated Topbar** — Clean 44px single-row header (`Logo + Title | Invite | Version`) with expandable inline search, minimize, and close controls.
+- **100% Pure-Roblox Vector Icons** — Zero Unicode tofu boxes (`▯`), zero OS emojis, zero broken asset IDs (plus custom `rbxassetid://` support via `VesperUI:RegisterIcons()`).
+- **Effortless Forgiving API** — Supports **both** Luna/Rayfield (`CreateToggle`, `Name`, `CurrentValue`, `Range`, `Options`, `CurrentBind`) **and** Fluent/WindUI (`AddToggle`, `Title`, `Default`, `Min`/`Max`, `Values`), plus crash-proof `pcall`-wrapped callbacks, zero-code auto-save `ConfigurationSaving`, `CreateHomeTab`, and live `CreateLabel` status lines.
 
 ---
 
@@ -45,10 +44,13 @@ local VesperUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/Vesp
 local VesperUI = loadstring(game:HttpGet("https://github.com/VesperUI/VesperUI/releases/latest/download/VesperUI.lua"))()
 
 local Window = VesperUI:CreateWindow({
-	Name = "Workspace",
-	Theme = "Alabaster", -- Alabaster | Glacier | Porcelain | Graphite | Obsidian | Noir
+	Name = "Vesper",
+	Invite = "discord.gg/vesper",
+	Version = "v3.0.0",
+	Tier = "Premium",
+	Plan = "Lifetime",
+	Theme = "Midnight", -- Midnight | Obsidian | Emerald | Rosewood | Amber | Alabaster
 	Bind = Enum.KeyCode.RightControl,
-	LoadingEnabled = true,
 	ConfigurationSaving = {
 		Enabled = true,
 		FolderName = "MyHub_Configs",
@@ -56,247 +58,67 @@ local Window = VesperUI:CreateWindow({
 	},
 })
 
--- 1-line Dashboard (Welcome + Live FPS/Ping + Discord + Quick Theme)
+-- 1-line Dashboard (Welcome + Live FPS/Ping + Discord + Changelog + Quick Theme)
 Window:CreateHomeTab({
-	Badge = "v2.1",
-	DiscordInvite = "discord.gg/yourserver",
-	Changelog = { "• Launched with VesperUI Liquid Glass" },
+	Title = "Changelog",
+	Icon = "changelog",
+	DiscordInvite = "discord.gg/vesper",
 })
 
-local Controls = Window:CreateTab({
-	Name = "Controls",
-	Icon = "sliders",
+local Events = Window:CreateTab({
+	Name = "Events",
+	Icon = "calendar",
 })
 
-Controls:CreateToggle({
-	Name = "Smooth Camera",
-	Description = "Fluid frame-interpolated camera damping",
-	CurrentValue = true,
-	Flag = "SmoothCamera",
-	Callback = function(value)
-		print("Smooth Camera:", value)
+-- Left Bento Section Card
+local Advent = Events:CreateSection({
+	Title = "Advent Calendar",
+	Icon = "calendar",
+	Column = "Left",
+})
+
+local status = Advent:CreateLabel("Auto claim is off")
+Advent:CreateToggle({
+	Name = "Auto Claim Advent Calendar",
+	Description = "Missed days and paid skips stay manual.",
+	CurrentValue = false,
+	Flag = "AutoClaim",
+	Callback = function(on)
+		status:SetText(on and "Auto claim is active" or "Auto claim is off")
 	end,
 })
 
-Controls:CreateSlider({
-	Name = "Field of View",
-	Range = { 50, 120 },
-	Increment = 1,
-	Suffix = "°",
-	CurrentValue = 75,
-	Flag = "FOV",
-	Callback = function(value)
-		print("FOV:", value)
-	end,
+-- Right Bento Section Card
+local Gift = Events:CreateSection({
+	Title = "Gift Rod",
+	Icon = "gift",
+	Column = "Right",
 })
 
-Controls:CreateDropdown({
-	Name = "Render Profile",
-	Options = { "Balanced", "Ultra Quality", "Low Latency" },
-	CurrentOption = "Balanced",
-	Flag = "RenderProfile",
-	Callback = function(option)
-		print("Selected:", option)
-	end,
+Gift:CreateToggle({
+	Name = "Collect Nearby Gifts",
+	Description = "Only your own gifts, between minigames.",
+	CurrentValue = false,
+	Flag = "CollectGifts",
 })
+Gift:CreateLabel("Waiting for a nearby gift")
 
-Controls:CreateColorPicker({
-	Name = "Accent Color",
-	Color = Color3.fromRGB(37, 99, 235),
-	Flag = "AccentColor",
-	Callback = function(color)
-		VesperUI:SetAccent(color)
-	end,
-})
-
--- 1-line Settings tab (Theme Manager + Config Manager + Toggle Key + Unload)
+-- 1-line Settings Tab (Theme Manager + Config Manager + Toggle Key + Unload)
 VesperUI:AttachSettingsTab(Window, "MyHub_Configs")
 ```
 
 ---
 
-## Component Snippets
+## Built-In Themes
 
-All `Create*` methods also work as `Add*` (e.g. `CreateToggle` / `AddToggle`), and all cards accept optional `Column = "Left" | "Right"` or `FullWidth = true`.
-
-<details>
-<summary><b>Button</b></summary>
-
-```lua
-Tab:CreateButton({
-	Name = "Execute Action",
-	Description = "Supports Default, Primary, Danger, and Ghost variants",
-	Variant = "Primary",
-	Icon = "bolt",
-	Callback = function()
-		VesperUI:Notify({ Title = "Done", Content = "Action triggered!", Type = "Success" })
-	end,
-})
-```
-</details>
-
-<details>
-<summary><b>Toggle</b></summary>
-
-```lua
-local toggle = Tab:CreateToggle({
-	Name = "Auto Sprint",
-	Description = "Automatically sprint when moving",
-	CurrentValue = false,
-	Flag = "AutoSprint",
-	Callback = function(state)
-		print(state)
-	end,
-})
--- toggle:SetValue(true) | toggle:GetValue() | toggle:SetLocked(true)
-```
-</details>
-
-<details>
-<summary><b>Slider</b></summary>
-
-```lua
-local slider = Tab:CreateSlider({
-	Name = "Walk Speed",
-	Range = { 16, 100 }, -- or Min = 16, Max = 100
-	Increment = 1,
-	Suffix = " st/s",
-	CurrentValue = 16,
-	Flag = "WalkSpeed",
-	Callback = function(val)
-		print(val)
-	end,
-})
-```
-</details>
-
-<details>
-<summary><b>Dropdown (Single & Multi-Select)</b></summary>
-
-```lua
-local dd = Tab:CreateDropdown({
-	Name = "Target Filters",
-	Options = { "Players", "NPCs", "Items", "Chests" },
-	CurrentOption = { "Players" },
-	MultipleOptions = true, -- or Multi = true
-	Searchable = true,
-	Flag = "TargetFilters",
-	Callback = function(selected)
-		print(selected)
-	end,
-})
--- dd:Refresh({ "New A", "New B" }, true)
-```
-</details>
-
-<details>
-<summary><b>Input</b></summary>
-
-```lua
-Tab:CreateInput({
-	Name = "Webhook URL",
-	PlaceholderText = "https://...",
-	Numeric = false,
-	Finished = true,
-	Flag = "Webhook",
-	Callback = function(text)
-		print("Entered:", text)
-	end,
-})
-```
-</details>
-
-<details>
-<summary><b>Keybind</b></summary>
-
-```lua
-Tab:CreateBind({
-	Name = "Quick Dash",
-	CurrentBind = "Q", -- or Enum.KeyCode.Q
-	HoldToInteract = false, -- true = Hold mode, false = Toggle mode
-	Flag = "DashBind",
-	Callback = function(active)
-		print("Dash active:", active)
-	end,
-})
-```
-</details>
-
-<details>
-<summary><b>Color Picker (2D HSV + Hex + Optional Alpha)</b></summary>
-
-```lua
-Tab:CreateColorPicker({
-	Name = "Highlight Color",
-	Color = Color3.fromRGB(37, 99, 235),
-	AllowAlpha = true,
-	Transparency = 0.15,
-	Expanded = true,
-	Flag = "HighlightColor",
-	Callback = function(color, alpha)
-		print(color, alpha)
-	end,
-})
-```
-</details>
-
-<details>
-<summary><b>Notifications & Dialogs (Global)</b></summary>
-
-```lua
-VesperUI:Notify({
-	Title = "Config Loaded",
-	Content = "Your settings were restored automatically.",
-	Type = "Info", -- Info | Success | Warning | Danger | Accent
-	Duration = 4,
-})
-
-VesperUI:Dialog({
-	Title = "Confirm Action",
-	Content = "Are you sure you want to continue?",
-	Icon = "warning",
-	Buttons = {
-		{ Title = "Cancel", Variant = "Secondary" },
-		{ Title = "Continue", Variant = "Primary", Callback = function() end },
-	},
-})
-```
-</details>
-
-<details>
-<summary><b>Key System</b></summary>
-
-```lua
-local Window = VesperUI:CreateWindow({
-	Name = "Workspace",
-	KeySystem = true,
-	KeySettings = {
-		Title = "Vesper Access",
-		Subtitle = "Enter your key to unlock",
-		Note = "Get your key from our Discord",
-		Key = { "VESPER-2026" }, -- or Verify = function(k) return k == "secret" end
-		KeyLink = "https://discord.gg/yourserver",
-		SaveKey = true,
-		FileName = "MyHubKey",
-	},
-})
-```
-</details>
-
----
-
-## Built-In Glass Themes
-
-| Theme | Style | Signature Accent |
+| Theme | Style | Accent |
 |---|---|---|
-| `Alabaster` *(Default)* | Frosted Pearl White Light Glass | Royal Cobalt `#2563EB` |
-| `Glacier` | Arctic Ice Light Glass | Sky Cyan `#0284C7` |
-| `Porcelain` | Warm Ivory Pearl Glass | Terracotta `#EA580C` |
-| `Graphite` | VisionOS Dark Translucent Glass | Ice Platinum `#7DD3FC` |
-| `Obsidian` | Quiet Luxury Silk Noir | Champagne Gold `#D9B872` |
-| `Noir` | Swiss Industrial Charcoal | Signal Vermilion `#FF4D2D` |
-
-Switch themes live anytime with `VesperUI:SetTheme("Graphite")` or register your own with `VesperUI:RegisterTheme("Custom", { ... })`.
+| `Midnight` *(Default)* | Deep Midnight Slate `#0E141B` | Arctic Sky Blue `#38BDF8` |
+| `Obsidian` | Deep Obsidian `#0D0E14` | Luminous Indigo `#818CF8` |
+| `Emerald` | Carbon Pine `#0B110F` | Silk Emerald `#10B981` |
+| `Rosewood` | Warm Noir `#120D10` | Soft Rose `#F43F5E` |
+| `Amber` | Dark Graphite `#100F0D` | Warm Gold `#F59E0B` |
+| `Alabaster` | Crisp Studio Light `#F4F7FB` | Sky Blue `#0EA5E9` |
 
 ---
 

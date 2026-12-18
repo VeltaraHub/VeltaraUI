@@ -66,12 +66,12 @@ def validate_tokens_and_presets(modules: Dict[str, str]) -> List[str]:
     errors: List[str] = []
 
     tm = modules.get("Themes/ThemeManager", "")
-    base_match = re.search(r"Alabaster\s*=\s*\{(.*?)\n\t\},", tm, re.S)
+    base_match = re.search(r"Midnight\s*=\s*\{(.*?)\n\t\},", tm, re.S)
     if not base_match:
-        return ["Themes/ThemeManager: Could not locate Alabaster theme palette"]
+        return ["Themes/ThemeManager: Could not locate Midnight theme palette"]
     valid_tokens = set(re.findall(r"^\s*([A-Za-z0-9_]+)\s*=", base_match.group(1), re.M))
 
-    for theme_name in ("Alabaster", "Glacier", "Porcelain", "Graphite", "Obsidian", "Noir"):
+    for theme_name in ("Midnight", "Obsidian", "Emerald", "Rosewood", "Amber", "Alabaster"):
         m = re.search(rf"{theme_name}\s*=\s*\{{(.*?)\n\t\}},", tm, re.S)
         if not m:
             errors.append(f"Themes/ThemeManager: Missing theme '{theme_name}'")
@@ -289,7 +289,7 @@ def build() -> int:
     ordered_ids = [m for m in sorted(rewritten.keys()) if m != "init"] + ["init"]
     parts: List[str] = [
         "--[[",
-        "    VesperUI v2.1.0 — Liquid Glass + Floating Icon Rail + Bento Roblox UI Library",
+        "    VesperUI v3.0.0 — Midnight Slate Bento Dashboard Roblox UI Library",
         "    Built automatically from modular source (`src/`) via `scripts/build.py`.",
         "    Supports Roblox Studio (LocalScript / ModuleScript) & standalone environments.",
         "]]",

@@ -59,7 +59,7 @@ function Dropdown.Create(ctx: any, options: DropdownOptions)
 	end
 
 	local hasDesc = descText ~= ""
-	local baseHeight = if hasDesc then 104 else 88
+	local baseHeight = if hasDesc then 86 else 72
 	local isOpen = options.Opened == true
 
 	local card = Creator.New("Frame", {
@@ -67,26 +67,23 @@ function Dropdown.Create(ctx: any, options: DropdownOptions)
 		Size = UDim2.new(1, 0, 0, baseHeight),
 		ClipsDescendants = true,
 		ZIndex = 6,
-		Theme = {
-			BackgroundColor3 = "Surface",
-			BackgroundTransparency = "CardAlpha",
-		},
+		Theme = { BackgroundColor3 = "Surface" },
 		Parent = parentContainer,
 	}, {
-		Creator.Corner(16),
-		Creator.Padding(15, 18, 15, 18),
+		Creator.Corner(8),
+		Creator.Padding(10, 14, 10, 14),
 	})
 
-	local stroke = Creator.Stroke("Stroke", 1, 0.25)
+	local stroke = Creator.Stroke("Stroke", 1, 0)
 	stroke.Parent = card
 
 	local titleLabel = Creator.New("TextLabel", {
 		Name = "Title",
-		Size = UDim2.new(1, 0, 0, 20),
+		Size = UDim2.new(1, 0, 0, 18),
 		BackgroundTransparency = 1,
 		Text = titleText,
-		Font = Enum.Font.GothamBold,
-		TextSize = 14,
+		Font = Enum.Font.GothamMedium,
+		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 7,
@@ -94,12 +91,12 @@ function Dropdown.Create(ctx: any, options: DropdownOptions)
 		Parent = card,
 	})
 
-	local selectTopY = 28
+	local selectTopY = 23
 	if hasDesc then
 		Creator.New("TextLabel", {
 			Name = "Description",
-			Position = UDim2.fromOffset(0, 21),
-			Size = UDim2.new(1, 0, 0, 15),
+			Position = UDim2.fromOffset(0, 19),
+			Size = UDim2.new(1, 0, 0, 14),
 			BackgroundTransparency = 1,
 			Text = descText,
 			Font = Enum.Font.Gotham,
@@ -107,27 +104,26 @@ function Dropdown.Create(ctx: any, options: DropdownOptions)
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			ZIndex = 7,
-			Theme = { TextColor3 = "TextSecondary" },
+			Theme = { TextColor3 = "TextMuted" },
 			Parent = card,
 		})
-		selectTopY = 42
+		selectTopY = 36
 	end
 
-	-- Select box pill (matches Concept 4 "Balanced  v" field!)
 	local selectBtn = Creator.New("TextButton", {
 		Name = "SelectBox",
 		Position = UDim2.fromOffset(0, selectTopY),
-		Size = UDim2.new(1, 0, 0, 34),
+		Size = UDim2.new(1, 0, 0, 30),
 		Text = "",
 		ZIndex = 8,
-		Theme = { BackgroundColor3 = "SurfaceElevated" },
+		Theme = { BackgroundColor3 = "Input" },
 		Parent = card,
 	}, {
-		Creator.Corner(10),
-		Creator.Padding(0, 12, 0, 12),
+		Creator.Corner(6),
+		Creator.Padding(0, 10, 0, 10),
 	})
 
-	local selectStroke = Creator.Stroke("Stroke", 1, 0.1)
+	local selectStroke = Creator.Stroke("Stroke", 1, 0)
 	selectStroke.Parent = selectBtn
 
 	local selectedLabel = Creator.New("TextLabel", {
@@ -150,7 +146,7 @@ function Dropdown.Create(ctx: any, options: DropdownOptions)
 	chevron.Parent = selectBtn
 
 	-- Inline popover tray
-	local trayTopY = selectTopY + 42
+	local trayTopY = selectTopY + 36
 	local tray = Creator.New("Frame", {
 		Name = "Tray",
 		Position = UDim2.fromOffset(0, trayTopY),

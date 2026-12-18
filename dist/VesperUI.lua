@@ -1,5 +1,5 @@
 --[[
-    VesperUI v2.1.0 — Liquid Glass + Floating Icon Rail + Bento Roblox UI Library
+    VesperUI v3.0.0 — Midnight Slate Bento Dashboard Roblox UI Library
     Built automatically from modular source (`src/`) via `scripts/build.py`.
     Supports Roblox Studio (LocalScript / ModuleScript) & standalone environments.
 ]]
@@ -23,7 +23,7 @@ end
 -- === Module: Components/Button ===
 __VESPER_MODULES["Components/Button"] = function()
 	-- VesperUI :: Components/Button.lua
-	-- Tactile Liquid Glass Bento action card supporting Default, Primary, Danger, and Ghost variants.
+	-- Crisp Midnight Slate action button row supporting Default, Primary, Danger, and Ghost variants.
 
 	local Creator = __vesper_require("Core/Creator")
 	local Animator = __vesper_require("Core/Animator")
@@ -56,7 +56,7 @@ __VESPER_MODULES["Components/Button"] = function()
 		local hoverToken = "SurfaceHover"
 		local strokeToken = "Stroke"
 		local titleToken = "Text"
-		local descToken = "TextSecondary"
+		local descToken = "TextMuted"
 		local isSolid = false
 
 		if variant == "Primary" then
@@ -88,46 +88,29 @@ __VESPER_MODULES["Components/Button"] = function()
 			Text = "",
 			ClipsDescendants = true,
 			ZIndex = 6,
-			Theme = if isSolid
-				then { BackgroundColor3 = bgToken }
-				else {
-					BackgroundColor3 = bgToken,
-					BackgroundTransparency = "CardAlpha",
-				},
+			Theme = { BackgroundColor3 = bgToken },
 			Parent = parentContainer,
 		}, {
-			Creator.Corner(16),
-			Creator.Padding(14, 16, 14, 16),
+			Creator.Corner(8),
+			Creator.Padding(11, 14, 11, 14),
 		})
 
-		local stroke = Creator.Stroke(strokeToken, 1, if isSolid then 0.5 else 0.25)
+		local stroke = Creator.Stroke(strokeToken, 1, if isSolid then 0.4 else 0)
 		stroke.Parent = btn
 
 		local leftOffset = 0
 		if options.Icon then
-			local iconBadge = Creator.New("Frame", {
-				Name = "IconCircle",
-				AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.new(0, 0, 0.5, 0),
-				Size = UDim2.fromOffset(30, 30),
-				BackgroundTransparency = if isSolid then 0.82 else 0,
-				ZIndex = 7,
-				Theme = { BackgroundColor3 = if isSolid then "TextOnAccent" else "AccentSoft" },
-				Parent = btn,
-			}, {
-				Creator.PillCorner(),
-			})
-			local ico = Icons.Create(options.Icon, 14, ThemeManager.Get(if isSolid then "TextOnAccent" else "Accent"), 8)
-			ico.AnchorPoint = Vector2.new(0.5, 0.5)
-			ico.Position = UDim2.fromScale(0.5, 0.5)
-			ico.Parent = iconBadge
-			leftOffset = 40
+			local ico = Icons.Create(options.Icon, 14, ThemeManager.Get(if isSolid then "TextOnAccent" else "TextSecondary"), 8)
+			ico.AnchorPoint = Vector2.new(0, 0.5)
+			ico.Position = UDim2.new(0, 0, 0.5, 0)
+			ico.Parent = btn
+			leftOffset = 22
 		end
 
 		local textWrap = Creator.New("Frame", {
 			Name = "TextWrap",
 			Position = UDim2.fromOffset(leftOffset, 0),
-			Size = UDim2.new(1, -leftOffset - 24, 0, 0),
+			Size = UDim2.new(1, -leftOffset - 22, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			ZIndex = 7,
@@ -142,8 +125,8 @@ __VESPER_MODULES["Components/Button"] = function()
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			Text = titleText,
-			Font = Enum.Font.GothamBold,
-			TextSize = 14,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 13,
 			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			ZIndex = 7,
@@ -160,7 +143,7 @@ __VESPER_MODULES["Components/Button"] = function()
 			Font = Enum.Font.Gotham,
 			TextSize = 11,
 			TextWrapped = true,
-			TextTransparency = if isSolid then 0.18 else 0,
+			TextTransparency = if isSolid then 0.2 else 0,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Visible = hasDesc,
 			ZIndex = 7,
@@ -168,7 +151,7 @@ __VESPER_MODULES["Components/Button"] = function()
 			Parent = textWrap,
 		})
 
-		local arrow = Icons.Create("chevron-right", 12, ThemeManager.Get(if isSolid then "TextOnAccent" else "TextMuted"), 8)
+		local arrow = Icons.Create("chevron-right", 11, ThemeManager.Get(if isSolid then "TextOnAccent" else "TextMuted"), 8)
 		arrow.AnchorPoint = Vector2.new(1, 0.5)
 		arrow.Position = UDim2.new(1, 0, 0.5, 0)
 		arrow.Parent = btn
@@ -176,10 +159,10 @@ __VESPER_MODULES["Components/Button"] = function()
 		local lockOverlay = Creator.New("Frame", {
 			Name = "LockOverlay",
 			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 0.5,
+			BackgroundTransparency = 0.55,
 			Visible = locked,
 			ZIndex = 12,
-			Theme = { BackgroundColor3 = "Glass" },
+			Theme = { BackgroundColor3 = "Canvas" },
 			Parent = btn,
 		})
 
@@ -189,14 +172,14 @@ __VESPER_MODULES["Components/Button"] = function()
 			end
 			Animator.Tween(btn, { BackgroundColor3 = ThemeManager.Get(hoverToken) }, "Snappy")
 			if not isSolid then
-				Animator.Tween(stroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.55 }, "Snappy")
+				Animator.Tween(stroke, { Color = ThemeManager.Get("StrokeStrong") }, "Snappy")
 			end
 			Animator.Tween(arrow, { Position = UDim2.new(1, 3, 0.5, 0) }, "Snappy")
 		end)
 
 		btn.MouseLeave:Connect(function()
 			Animator.Tween(btn, { BackgroundColor3 = ThemeManager.Get(bgToken) }, "Snappy")
-			Animator.Tween(stroke, { Color = ThemeManager.Get(strokeToken), Transparency = if isSolid then 0.5 else 0.25 }, "Snappy")
+			Animator.Tween(stroke, { Color = ThemeManager.Get(strokeToken) }, "Snappy")
 			Animator.Tween(arrow, { Position = UDim2.new(1, 0, 0.5, 0) }, "Snappy")
 		end)
 
@@ -206,7 +189,7 @@ __VESPER_MODULES["Components/Button"] = function()
 			end
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				Animator.Ripple(btn, ThemeManager.Get(if isSolid then "TextOnAccent" else "Accent"), Vector2.new(input.Position.X, input.Position.Y))
-				Animator.PressBounce(btn, 0.98)
+				Animator.PressBounce(btn, 0.985)
 			end
 		end)
 
@@ -317,7 +300,7 @@ __VESPER_MODULES["Components/ColorPicker"] = function()
 		local titleText = options.Title or "Accent Color"
 		local descText = options.Description or ""
 		local allowAlpha = options.AllowAlpha == true
-		local isOpen = if options.Expanded == nil then true else options.Expanded
+		local isOpen = if options.Expanded == nil then false else options.Expanded
 		local callback = options.Callback
 		local changedSignal = Signal.new()
 		local parentContainer = if ctx.ResolveParent then ctx.ResolveParent(options) else ctx.Container
@@ -326,31 +309,27 @@ __VESPER_MODULES["Components/ColorPicker"] = function()
 		local hue, sat, val = initialColor:ToHSV()
 		local alphaVal = math.clamp(options.Transparency or 0, 0, 1)
 
-		local collapsedHeight = 56
-		local openHeight = if allowAlpha then 224 else 198
+		local collapsedHeight = 46
+		local openHeight = if allowAlpha then 212 else 188
 
 		local card = Creator.New("Frame", {
 			Name = "ColorPicker_" .. titleText,
 			Size = UDim2.new(1, 0, 0, if isOpen then openHeight else collapsedHeight),
 			ClipsDescendants = true,
 			ZIndex = 6,
-			Theme = {
-				BackgroundColor3 = "Surface",
-				BackgroundTransparency = "CardAlpha",
-			},
+			Theme = { BackgroundColor3 = "Surface" },
 			Parent = parentContainer,
 		}, {
-			Creator.Corner(16),
-			Creator.Padding(14, 18, 14, 18),
+			Creator.Corner(8),
+			Creator.Padding(10, 14, 10, 14),
 		})
 
-		local stroke = Creator.Stroke("Stroke", 1, 0.25)
+		local stroke = Creator.Stroke("Stroke", 1, 0)
 		stroke.Parent = card
 
-		-- Header row: Title on left, editable #HEX + live circle dot pill on right (matches Concept 4!)
 		local headerBtn = Creator.New("TextButton", {
 			Name = "Header",
-			Size = UDim2.new(1, 0, 0, 28),
+			Size = UDim2.new(1, 0, 0, 26),
 			BackgroundTransparency = 1,
 			Text = "",
 			ZIndex = 8,
@@ -359,11 +338,11 @@ __VESPER_MODULES["Components/ColorPicker"] = function()
 
 		local titleLabel = Creator.New("TextLabel", {
 			Name = "Title",
-			Size = UDim2.new(1, -112, 1, 0),
+			Size = UDim2.new(1, -106, 1, 0),
 			BackgroundTransparency = 1,
 			Text = titleText,
-			Font = Enum.Font.GothamBold,
-			TextSize = 14,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			ZIndex = 8,
@@ -375,14 +354,14 @@ __VESPER_MODULES["Components/ColorPicker"] = function()
 			Name = "HexPill",
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, 0, 0.5, 0),
-			Size = UDim2.fromOffset(102, 26),
+			Size = UDim2.fromOffset(96, 24),
 			ZIndex = 9,
 			Theme = { BackgroundColor3 = "Input" },
 			Parent = headerBtn,
 		}, {
-			Creator.PillCorner(),
-			Creator.Stroke("Stroke", 1, 0.25),
-			Creator.Padding(0, 8, 0, 10),
+			Creator.Corner(6),
+			Creator.Stroke("Stroke", 1, 0),
+			Creator.Padding(0, 7, 0, 8),
 		})
 
 		local hexInput = Creator.New("TextBox", {
@@ -751,7 +730,7 @@ end
 -- === Module: Components/Divider ===
 __VESPER_MODULES["Components/Divider"] = function()
 	-- VesperUI :: Components/Divider.lua
-	-- Subtle frosted hairline separator spanning full width with optional centered label.
+	-- Subtle 1px dark slate separator with optional centered uppercase label.
 
 	local Creator = __vesper_require("Core/Creator")
 
@@ -763,43 +742,40 @@ __VESPER_MODULES["Components/Divider"] = function()
 
 		local holder = Creator.New("Frame", {
 			Name = "Divider",
-			Size = UDim2.new(1, 0, 0, if hasLabel then 20 else 10),
+			Size = UDim2.new(1, 0, 0, if hasLabel then 18 else 8),
 			BackgroundTransparency = 1,
 			ZIndex = 6,
 			Parent = parentContainer,
 		})
 
-		local line = Creator.New("Frame", {
+		Creator.New("Frame", {
 			Name = "Line",
 			AnchorPoint = Vector2.new(0, 0.5),
 			Position = UDim2.fromScale(0, 0.5),
 			Size = UDim2.new(1, 0, 0, 1),
-			BackgroundTransparency = 0.25,
 			ZIndex = 6,
 			Theme = { BackgroundColor3 = "Divider" },
 			Parent = holder,
 		})
 
 		if hasLabel then
-			line.BackgroundTransparency = 0.35
 			Creator.New("TextLabel", {
 				Name = "Label",
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
 				AutomaticSize = Enum.AutomaticSize.X,
-				Size = UDim2.fromOffset(0, 18),
+				Size = UDim2.fromOffset(0, 16),
 				Text = string.upper(labelText :: string),
 				Font = Enum.Font.GothamBold,
 				TextSize = 10,
 				ZIndex = 7,
 				Theme = {
-					BackgroundColor3 = "Glass",
+					BackgroundColor3 = "Canvas",
 					TextColor3 = "TextMuted",
 				},
 				Parent = holder,
 			}, {
-				Creator.PillCorner(),
-				Creator.Padding(0, 10, 0, 10),
+				Creator.Padding(0, 8, 0, 8),
 			})
 		end
 
@@ -875,7 +851,7 @@ __VESPER_MODULES["Components/Dropdown"] = function()
 		end
 
 		local hasDesc = descText ~= ""
-		local baseHeight = if hasDesc then 104 else 88
+		local baseHeight = if hasDesc then 86 else 72
 		local isOpen = options.Opened == true
 
 		local card = Creator.New("Frame", {
@@ -883,26 +859,23 @@ __VESPER_MODULES["Components/Dropdown"] = function()
 			Size = UDim2.new(1, 0, 0, baseHeight),
 			ClipsDescendants = true,
 			ZIndex = 6,
-			Theme = {
-				BackgroundColor3 = "Surface",
-				BackgroundTransparency = "CardAlpha",
-			},
+			Theme = { BackgroundColor3 = "Surface" },
 			Parent = parentContainer,
 		}, {
-			Creator.Corner(16),
-			Creator.Padding(15, 18, 15, 18),
+			Creator.Corner(8),
+			Creator.Padding(10, 14, 10, 14),
 		})
 
-		local stroke = Creator.Stroke("Stroke", 1, 0.25)
+		local stroke = Creator.Stroke("Stroke", 1, 0)
 		stroke.Parent = card
 
 		local titleLabel = Creator.New("TextLabel", {
 			Name = "Title",
-			Size = UDim2.new(1, 0, 0, 20),
+			Size = UDim2.new(1, 0, 0, 18),
 			BackgroundTransparency = 1,
 			Text = titleText,
-			Font = Enum.Font.GothamBold,
-			TextSize = 14,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			ZIndex = 7,
@@ -910,12 +883,12 @@ __VESPER_MODULES["Components/Dropdown"] = function()
 			Parent = card,
 		})
 
-		local selectTopY = 28
+		local selectTopY = 23
 		if hasDesc then
 			Creator.New("TextLabel", {
 				Name = "Description",
-				Position = UDim2.fromOffset(0, 21),
-				Size = UDim2.new(1, 0, 0, 15),
+				Position = UDim2.fromOffset(0, 19),
+				Size = UDim2.new(1, 0, 0, 14),
 				BackgroundTransparency = 1,
 				Text = descText,
 				Font = Enum.Font.Gotham,
@@ -923,27 +896,26 @@ __VESPER_MODULES["Components/Dropdown"] = function()
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				ZIndex = 7,
-				Theme = { TextColor3 = "TextSecondary" },
+				Theme = { TextColor3 = "TextMuted" },
 				Parent = card,
 			})
-			selectTopY = 42
+			selectTopY = 36
 		end
 
-		-- Select box pill (matches Concept 4 "Balanced  v" field!)
 		local selectBtn = Creator.New("TextButton", {
 			Name = "SelectBox",
 			Position = UDim2.fromOffset(0, selectTopY),
-			Size = UDim2.new(1, 0, 0, 34),
+			Size = UDim2.new(1, 0, 0, 30),
 			Text = "",
 			ZIndex = 8,
-			Theme = { BackgroundColor3 = "SurfaceElevated" },
+			Theme = { BackgroundColor3 = "Input" },
 			Parent = card,
 		}, {
-			Creator.Corner(10),
-			Creator.Padding(0, 12, 0, 12),
+			Creator.Corner(6),
+			Creator.Padding(0, 10, 0, 10),
 		})
 
-		local selectStroke = Creator.Stroke("Stroke", 1, 0.1)
+		local selectStroke = Creator.Stroke("Stroke", 1, 0)
 		selectStroke.Parent = selectBtn
 
 		local selectedLabel = Creator.New("TextLabel", {
@@ -966,7 +938,7 @@ __VESPER_MODULES["Components/Dropdown"] = function()
 		chevron.Parent = selectBtn
 
 		-- Inline popover tray
-		local trayTopY = selectTopY + 42
+		local trayTopY = selectTopY + 36
 		local tray = Creator.New("Frame", {
 			Name = "Tray",
 			Position = UDim2.fromOffset(0, trayTopY),
@@ -1377,27 +1349,24 @@ __VESPER_MODULES["Components/Input"] = function()
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			ZIndex = 6,
-			Theme = {
-				BackgroundColor3 = "Surface",
-				BackgroundTransparency = "CardAlpha",
-			},
+			Theme = { BackgroundColor3 = "Surface" },
 			Parent = parentContainer,
 		}, {
-			Creator.Corner(16),
-			Creator.Padding(15, 18, 15, 18),
-			Creator.List(6),
+			Creator.Corner(8),
+			Creator.Padding(10, 14, 10, 14),
+			Creator.List(5),
 		})
 
-		local stroke = Creator.Stroke("Stroke", 1, 0.25)
+		local stroke = Creator.Stroke("Stroke", 1, 0)
 		stroke.Parent = card
 
 		local titleLabel = Creator.New("TextLabel", {
 			Name = "Title",
-			Size = UDim2.new(1, 0, 0, 18),
+			Size = UDim2.new(1, 0, 0, 17),
 			BackgroundTransparency = 1,
 			Text = titleText,
-			Font = Enum.Font.GothamBold,
-			TextSize = 14,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			ZIndex = 7,
@@ -1417,23 +1386,23 @@ __VESPER_MODULES["Components/Input"] = function()
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				ZIndex = 7,
-				Theme = { TextColor3 = "TextSecondary" },
+				Theme = { TextColor3 = "TextMuted" },
 				Parent = card,
 			})
 		end
 
 		local inputWrap = Creator.New("Frame", {
 			Name = "InputBoxWrap",
-			Size = UDim2.new(1, 0, 0, 34),
+			Size = UDim2.new(1, 0, 0, 30),
 			ZIndex = 8,
 			Theme = { BackgroundColor3 = "Input" },
 			Parent = card,
 		}, {
-			Creator.Corner(10),
-			Creator.Padding(0, 12, 0, 12),
+			Creator.Corner(6),
+			Creator.Padding(0, 10, 0, 10),
 		})
 
-		local boxStroke = Creator.Stroke("Stroke", 1, 0.15)
+		local boxStroke = Creator.Stroke("Stroke", 1, 0)
 		boxStroke.Parent = inputWrap
 
 		local textBox = Creator.New("TextBox", {
@@ -1646,22 +1615,19 @@ __VESPER_MODULES["Components/Keybind"] = function()
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			ZIndex = 6,
-			Theme = {
-				BackgroundColor3 = "Surface",
-				BackgroundTransparency = "CardAlpha",
-			},
+			Theme = { BackgroundColor3 = "Surface" },
 			Parent = parentContainer,
 		}, {
-			Creator.Corner(16),
-			Creator.Padding(15, 18, 15, 18),
+			Creator.Corner(8),
+			Creator.Padding(11, 14, 11, 14),
 		})
 
-		local stroke = Creator.Stroke("Stroke", 1, 0.25)
+		local stroke = Creator.Stroke("Stroke", 1, 0)
 		stroke.Parent = card
 
 		local textWrap = Creator.New("Frame", {
 			Name = "TextWrap",
-			Size = UDim2.new(1, -84, 0, 0),
+			Size = UDim2.new(1, -80, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			ZIndex = 7,
@@ -1676,8 +1642,8 @@ __VESPER_MODULES["Components/Keybind"] = function()
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			Text = titleText,
-			Font = Enum.Font.GothamBold,
-			TextSize = 14,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 13,
 			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			ZIndex = 7,
@@ -1697,7 +1663,7 @@ __VESPER_MODULES["Components/Keybind"] = function()
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				ZIndex = 7,
-				Theme = { TextColor3 = "TextSecondary" },
+				Theme = { TextColor3 = "TextMuted" },
 				Parent = textWrap,
 			})
 		end
@@ -1707,7 +1673,7 @@ __VESPER_MODULES["Components/Keybind"] = function()
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, 0, 0.5, 0),
 			AutomaticSize = Enum.AutomaticSize.X,
-			Size = UDim2.fromOffset(58, 28),
+			Size = UDim2.fromOffset(52, 24),
 			Text = formatKey(key),
 			Font = Enum.Font.GothamBold,
 			TextSize = 11,
@@ -1718,11 +1684,11 @@ __VESPER_MODULES["Components/Keybind"] = function()
 			},
 			Parent = card,
 		}, {
-			Creator.Corner(9),
-			Creator.Padding(0, 12, 0, 12),
+			Creator.Corner(6),
+			Creator.Padding(0, 10, 0, 10),
 		})
 
-		local pillStroke = Creator.Stroke("Stroke", 1, 0.15)
+		local pillStroke = Creator.Stroke("StrokeStrong", 1, 0.1)
 		pillStroke.Parent = bindBtn
 
 		local function renderPill()
@@ -1878,10 +1844,101 @@ __VESPER_MODULES["Components/Keybind"] = function()
 	return Keybind
 end
 
+-- === Module: Components/Label ===
+__VESPER_MODULES["Components/Label"] = function()
+	-- VesperUI :: Components/Label.lua
+	-- Lightweight frameless live status caption (e.g. "Auto claim is off", "Peppermints: 350") matching reference.
+
+	local Creator = __vesper_require("Core/Creator")
+	local ThemeManager = __vesper_require("Themes/ThemeManager")
+
+	local Label = {}
+
+	type LabelOptions = {
+		Text: string?,
+		Title: string?,
+		Name: string?,
+		Color: (Color3 | string)?,
+		FullWidth: boolean?,
+		Column: ("Left" | "Right")?,
+	}
+
+	function Label.Create(ctx: any, optionsOrText: (LabelOptions | string)?)
+		local options: LabelOptions = if type(optionsOrText) == "string"
+			then { Text = optionsOrText }
+			else (optionsOrText or {})
+
+		local textVal = options.Text or options.Title or options.Name or ""
+		local parentContainer = if ctx.ResolveParent then ctx.ResolveParent(options) else ctx.Container
+
+		local colorOpt = options.Color
+		local labelProps: { [string]: any } = {
+			Name = "StatusLabel",
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			Text = textVal,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 12,
+			TextWrapped = true,
+			RichText = true,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 7,
+			Parent = parentContainer,
+		}
+
+		if typeof(colorOpt) == "Color3" then
+			labelProps.TextColor3 = colorOpt
+		else
+			labelProps.Theme = { TextColor3 = (colorOpt :: string?) or "TextMuted" }
+		end
+
+		local lbl = Creator.New("TextLabel", labelProps, {
+			Creator.Padding(1, 2, 1, 2),
+		})
+
+		local api = {
+			Type = "Label",
+			Instance = lbl,
+			Text = textVal,
+		}
+
+		function api:SetText(newText: string)
+			api.Text = newText
+			lbl.Text = newText
+		end
+
+		function api:Set(newText: string)
+			api:SetText(newText)
+		end
+
+		function api:SetColor(colorOrToken: Color3 | string)
+			if typeof(colorOrToken) == "Color3" then
+				ThemeManager.Unbind(lbl, "TextColor3")
+				lbl.TextColor3 = colorOrToken
+			else
+				ThemeManager.Bind(lbl, "TextColor3", colorOrToken)
+			end
+		end
+
+		function api:SetVisible(vis: boolean)
+			lbl.Visible = vis
+		end
+
+		if ctx.RegisterSearchable then
+			ctx.RegisterSearchable(lbl, textVal)
+		end
+
+		return api
+	end
+
+	return Label
+end
+
 -- === Module: Components/Paragraph ===
 __VESPER_MODULES["Components/Paragraph"] = function()
 	-- VesperUI :: Components/Paragraph.lua
-	-- Airy Liquid Glass informational card (full-width by default, or Bento column).
+	-- Crisp Midnight Slate informational card with optional icon & badge.
 
 	local Creator = __vesper_require("Core/Creator")
 	local Icons = __vesper_require("Core/Icons")
@@ -1901,8 +1958,7 @@ __VESPER_MODULES["Components/Paragraph"] = function()
 		local titleText = options.Title or "Information"
 		local contentText = options.Content or ""
 		local accentStyle = options.Accent == true
-		local fullWidth = if options.FullWidth ~= nil then options.FullWidth else (options.Column == nil)
-		local parentContainer = if ctx.ResolveParent then ctx.ResolveParent({ FullWidth = fullWidth, Column = options.Column }) else ctx.Container
+		local parentContainer = if ctx.ResolveParent then ctx.ResolveParent(options) else ctx.Container
 
 		local card = Creator.New("Frame", {
 			Name = "Paragraph_" .. titleText,
@@ -1911,32 +1967,20 @@ __VESPER_MODULES["Components/Paragraph"] = function()
 			ZIndex = 6,
 			Theme = {
 				BackgroundColor3 = if accentStyle then "AccentSoft" else "Surface",
-				BackgroundTransparency = "CardAlpha",
 			},
 			Parent = parentContainer,
 		}, {
-			Creator.Corner(16),
-			Creator.Stroke(if accentStyle then "Accent" else "Stroke", 1, if accentStyle then 0.78 else 0.3),
-			Creator.Padding(14, 18, 14, 18),
+			Creator.Corner(8),
+			Creator.Stroke(if accentStyle then "Accent" else "Stroke", 1, if accentStyle then 0.6 else 0),
+			Creator.Padding(11, 14, 11, 14),
 		})
 
 		local leftOffset = 0
 		if options.Icon then
-			local iconCircle = Creator.New("Frame", {
-				Name = "IconCircle",
-				Size = UDim2.fromOffset(30, 30),
-				Position = UDim2.fromOffset(0, 1),
-				ZIndex = 7,
-				Theme = { BackgroundColor3 = if accentStyle then "Accent" else "AccentSoft" },
-				Parent = card,
-			}, {
-				Creator.PillCorner(),
-			})
-			local ico = Icons.Create(options.Icon, 14, ThemeManager.Get(if accentStyle then "TextOnAccent" else "Accent"), 8)
-			ico.AnchorPoint = Vector2.new(0.5, 0.5)
-			ico.Position = UDim2.fromScale(0.5, 0.5)
-			ico.Parent = iconCircle
-			leftOffset = 40
+			local ico = Icons.Create(options.Icon, 14, ThemeManager.Get(if accentStyle then "Accent" else "TextSecondary"), 8)
+			ico.Position = UDim2.fromOffset(0, 2)
+			ico.Parent = card
+			leftOffset = 22
 		end
 
 		local body = Creator.New("Frame", {
@@ -1953,7 +1997,7 @@ __VESPER_MODULES["Components/Paragraph"] = function()
 
 		local titleRow = Creator.New("Frame", {
 			Name = "TitleRow",
-			Size = UDim2.new(1, 0, 0, 20),
+			Size = UDim2.new(1, 0, 0, 18),
 			BackgroundTransparency = 1,
 			ZIndex = 7,
 			Parent = body,
@@ -1961,11 +2005,11 @@ __VESPER_MODULES["Components/Paragraph"] = function()
 
 		local titleLabel = Creator.New("TextLabel", {
 			Name = "Title",
-			Size = UDim2.new(1, if options.Badge then -72 else 0, 1, 0),
+			Size = UDim2.new(1, if options.Badge then -68 else 0, 1, 0),
 			BackgroundTransparency = 1,
 			Text = titleText,
 			Font = Enum.Font.GothamBold,
-			TextSize = 14,
+			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			ZIndex = 7,
@@ -1979,10 +2023,10 @@ __VESPER_MODULES["Components/Paragraph"] = function()
 				AnchorPoint = Vector2.new(1, 0.5),
 				Position = UDim2.new(1, 0, 0.5, 0),
 				AutomaticSize = Enum.AutomaticSize.X,
-				Size = UDim2.fromOffset(0, 20),
+				Size = UDim2.fromOffset(0, 18),
 				Text = options.Badge,
 				Font = Enum.Font.GothamBold,
-				TextSize = 10,
+				TextSize = 9,
 				ZIndex = 8,
 				Theme = {
 					BackgroundColor3 = "AccentSoft",
@@ -1990,8 +2034,8 @@ __VESPER_MODULES["Components/Paragraph"] = function()
 				},
 				Parent = titleRow,
 			}, {
-				Creator.PillCorner(),
-				Creator.Padding(0, 8, 0, 8),
+				Creator.Corner(5),
+				Creator.Padding(0, 7, 0, 7),
 			})
 		end
 
@@ -2002,7 +2046,7 @@ __VESPER_MODULES["Components/Paragraph"] = function()
 			BackgroundTransparency = 1,
 			Text = contentText,
 			Font = Enum.Font.Gotham,
-			TextSize = 12,
+			TextSize = 11,
 			TextWrapped = true,
 			LineHeight = 1.3,
 			RichText = true,
@@ -2046,7 +2090,8 @@ end
 -- === Module: Components/Section ===
 __VESPER_MODULES["Components/Section"] = function()
 	-- VesperUI :: Components/Section.lua
-	-- Collapsible Bento section grouping cards inside a clean 2-column adaptive grid.
+	-- Bordered Bento Section Card matching reference (e.g. "Advent Calendar", "Gift Rod", "Fischmas").
+	-- Lives inside the Tab's 2-column Bento grid and holds a clean vertical stack of controls & status labels.
 
 	local Creator = __vesper_require("Core/Creator")
 	local Animator = __vesper_require("Core/Animator")
@@ -2054,6 +2099,7 @@ __VESPER_MODULES["Components/Section"] = function()
 	local Normalize = __vesper_require("Core/Normalize")
 	local ThemeManager = __vesper_require("Themes/ThemeManager")
 
+	local Label = __vesper_require("Components/Label")
 	local Paragraph = __vesper_require("Components/Paragraph")
 	local Divider = __vesper_require("Components/Divider")
 	local Button = __vesper_require("Components/Button")
@@ -2069,129 +2115,87 @@ __VESPER_MODULES["Components/Section"] = function()
 
 	type SectionOptions = {
 		Title: string?,
+		Name: string?,
 		Icon: string?,
 		Collapsible: boolean?,
 		Opened: boolean?,
-		Columns: number?,
+		FullWidth: boolean?,
+		Column: ("Left" | "Right")?,
 	}
 
-	local function createBentoGrid(parent: Instance)
-		local row = Creator.New("Frame", {
-			Name = "BentoGroup",
-			Size = UDim2.new(1, 0, 0, 0),
-			BackgroundTransparency = 1,
-			ZIndex = 5,
-			Parent = parent,
-		})
-
-		local leftCol = Creator.New("Frame", {
-			Name = "LeftColumn",
-			Position = UDim2.fromScale(0, 0),
-			Size = UDim2.new(0.5, -7, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			ZIndex = 5,
-			Parent = row,
-		})
-		local leftLayout = Creator.List(14)
-		leftLayout.Parent = leftCol
-
-		local rightCol = Creator.New("Frame", {
-			Name = "RightColumn",
-			Position = UDim2.new(0.5, 7, 0, 0),
-			Size = UDim2.new(0.5, -7, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			ZIndex = 5,
-			Parent = row,
-		})
-		local rightLayout = Creator.List(14)
-		rightLayout.Parent = rightCol
-
-		local function syncRowHeight()
-			local h = math.max(leftLayout.AbsoluteContentSize.Y, rightLayout.AbsoluteContentSize.Y)
-			row.Size = UDim2.new(1, 0, 0, h)
-		end
-
-		leftLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(syncRowHeight)
-		rightLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(syncRowHeight)
-
-		return {
-			Row = row,
-			Left = leftCol,
-			Right = rightCol,
-			LeftCount = 0,
-			RightCount = 0,
-		}
-	end
-
 	function Section.Create(parentCtx: any, optionsOrTitle: (SectionOptions | string)?)
-		local options: SectionOptions = Normalize.Section(optionsOrTitle)
-
+		local rawOpts: any = if type(optionsOrTitle) == "table" then optionsOrTitle else {}
+		local options = Normalize.Section(optionsOrTitle)
 		local titleText = options.Title or "Section"
-		local collapsible = if options.Collapsible == nil then true else options.Collapsible
+		local collapsible = options.Collapsible == true
 		local opened = if options.Opened == nil then true else options.Opened
-		local columns = options.Columns or 2
 
 		local self = setmetatable({}, Section)
 		self.Title = titleText
 		self._opened = opened
 
+		-- Place this Section card into the Tab's 2-column Bento grid (respecting Column / FullWidth)
 		local hostContainer = if parentCtx.ResolveParent
-			then parentCtx.ResolveParent({ FullWidth = true })
+			then parentCtx.ResolveParent({
+				FullWidth = rawOpts.FullWidth,
+				Column = rawOpts.Column,
+			})
 			else parentCtx.Container
 
-		local wrapper = Creator.New("Frame", {
+		local card = Creator.New("Frame", {
 			Name = "Section_" .. titleText,
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
 			ZIndex = 5,
+			Theme = { BackgroundColor3 = "Section" },
 			Parent = hostContainer,
 		}, {
-			Creator.List(8),
+			Creator.Corner(12),
+			Creator.Stroke("Stroke", 1, 0),
+			Creator.Padding(15, 16, 15, 16),
+			Creator.List(12),
 		})
 
+		-- Section Card Header: crisp 16px icon + Bold 15px white title
 		local headerBtn = Creator.New("TextButton", {
 			Name = "SectionHeader",
-			Size = UDim2.new(1, 0, 0, 26),
+			Size = UDim2.new(1, 0, 0, 22),
 			BackgroundTransparency = 1,
 			Text = "",
 			Active = collapsible,
 			ZIndex = 6,
-			Parent = wrapper,
-		}, {
-			Creator.Padding(4, 4, 0, 2),
+			Parent = card,
 		})
 
 		local titleOffset = 0
 		if options.Icon then
-			local ico = Icons.Create(options.Icon, 14, ThemeManager.Get("Accent"), 7)
+			local ico = Icons.Create(options.Icon, 16, ThemeManager.Get("TextSecondary"), 7)
 			ico.AnchorPoint = Vector2.new(0, 0.5)
 			ico.Position = UDim2.new(0, 0, 0.5, 0)
 			ico.Parent = headerBtn
-			titleOffset = 21
+			titleOffset = 24
 		end
 
 		local headerTitle = Creator.New("TextLabel", {
 			Name = "Title",
 			Position = UDim2.fromOffset(titleOffset, 0),
-			Size = UDim2.new(1, -titleOffset - 24, 1, 0),
+			Size = UDim2.new(1, -titleOffset - (if collapsible then 22 else 0), 1, 0),
 			BackgroundTransparency = 1,
-			Text = string.upper(titleText),
+			Text = titleText,
 			Font = Enum.Font.GothamBold,
-			TextSize = 11,
+			TextSize = 15,
 			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
 			ZIndex = 7,
-			Theme = { TextColor3 = "TextMuted" },
+			Theme = { TextColor3 = "Text" },
 			Parent = headerBtn,
 		})
 
 		local chevron: GuiObject? = nil
 		if collapsible then
-			chevron = Icons.Create("chevron", 10, ThemeManager.Get("TextMuted"), 7)
+			chevron = Icons.Create("chevron", 11, ThemeManager.Get("TextMuted"), 7)
 			chevron.AnchorPoint = Vector2.new(1, 0.5)
-			chevron.Position = UDim2.new(1, -2, 0.5, 0)
+			chevron.Position = UDim2.new(1, 0, 0.5, 0)
 			chevron.Rotation = if opened then 0 else -90
 			chevron.Parent = headerBtn
 		end
@@ -2202,7 +2206,7 @@ __VESPER_MODULES["Components/Section"] = function()
 			BackgroundTransparency = 1,
 			ClipsDescendants = true,
 			ZIndex = 5,
-			Parent = wrapper,
+			Parent = card,
 		})
 
 		local contentList = Creator.New("Frame", {
@@ -2213,14 +2217,14 @@ __VESPER_MODULES["Components/Section"] = function()
 			ZIndex = 5,
 			Parent = contentClip,
 		}, {
-			Creator.Padding(2, 2, 4, 2),
+			Creator.Padding(1, 1, 2, 1),
 		})
 
-		local layout = Creator.List(14)
+		local layout = Creator.List(10)
 		layout.Parent = contentList
 
 		local function syncHeight(instant: boolean?)
-			local targetH = if self._opened then (layout.AbsoluteContentSize.Y + 8) else 0
+			local targetH = if self._opened then (layout.AbsoluteContentSize.Y + 4) else 0
 			if instant then
 				contentClip.Size = UDim2.new(1, 0, 0, targetH)
 			else
@@ -2230,58 +2234,30 @@ __VESPER_MODULES["Components/Section"] = function()
 
 		layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 			if self._opened then
-				contentClip.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y + 8)
+				contentClip.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y + 4)
 			end
 		end)
 
 		if collapsible then
 			headerBtn.MouseEnter:Connect(function()
-				Animator.Tween(headerTitle, { TextColor3 = ThemeManager.Get("Text") }, "Snappy")
+				Animator.Tween(headerTitle, { TextColor3 = ThemeManager.Get("Accent") }, "Snappy")
 			end)
 			headerBtn.MouseLeave:Connect(function()
-				Animator.Tween(headerTitle, { TextColor3 = ThemeManager.Get("TextMuted") }, "Snappy")
+				Animator.Tween(headerTitle, { TextColor3 = ThemeManager.Get("Text") }, "Snappy")
 			end)
 			headerBtn.MouseButton1Click:Connect(function()
 				self:SetOpened(not self._opened)
 			end)
 		end
 
-		-- Adaptive 2-column Bento resolver inside Section
-		local activeGroup: any = nil
-		local function resolveParent(itemOpts: { FullWidth: boolean?, Column: ("Left" | "Right")? }?): Instance
-			if columns <= 1 or (itemOpts and itemOpts.FullWidth) then
-				activeGroup = nil
-				return contentList
-			end
-			if not activeGroup then
-				activeGroup = createBentoGrid(contentList)
-			end
-			local col = if itemOpts then itemOpts.Column else nil
-			if col == "Left" then
-				activeGroup.LeftCount += 1
-				return activeGroup.Left
-			elseif col == "Right" then
-				activeGroup.RightCount += 1
-				return activeGroup.Right
-			else
-				if activeGroup.LeftCount <= activeGroup.RightCount then
-					activeGroup.LeftCount += 1
-					return activeGroup.Left
-				else
-					activeGroup.RightCount += 1
-					return activeGroup.Right
-				end
-			end
-		end
-
-		self.Instance = wrapper
+		self.Instance = card
 		self._contentClip = contentClip
 		self._chevron = chevron
 		self._syncHeight = syncHeight
 
+		-- Inside a Section card, items always stack cleanly in 1 column
 		self._ctx = {
 			Container = contentList,
-			ResolveParent = resolveParent,
 			Maid = parentCtx.Maid,
 			Tooltip = parentCtx.Tooltip,
 			RegisterFlag = parentCtx.RegisterFlag,
@@ -2305,6 +2281,10 @@ __VESPER_MODULES["Components/Section"] = function()
 
 	function Section:SetVisible(vis: boolean)
 		self.Instance.Visible = vis
+	end
+
+	function Section:AddLabel(optionsOrText)
+		return Label.Create(self._ctx, optionsOrText)
 	end
 
 	function Section:AddParagraph(options)
@@ -2344,6 +2324,7 @@ __VESPER_MODULES["Components/Section"] = function()
 	end
 
 	-- Luna / Rayfield friendly Create* aliases
+	Section.CreateLabel = Section.AddLabel
 	Section.CreateParagraph = Section.AddParagraph
 	Section.CreateDivider = Section.AddDivider
 	Section.CreateButton = Section.AddButton
@@ -2361,7 +2342,7 @@ end
 -- === Module: Components/Slider ===
 __VESPER_MODULES["Components/Slider"] = function()
 	-- VesperUI :: Components/Slider.lua
-	-- Liquid Glass Bento Slider card with soft accent-tinted editable value pill & elevated pure-white thumb.
+	-- Crisp Midnight Slate slider row with editable value pill, inset thumb, and mouse+touch dragging.
 
 	local Services = __vesper_require("Core/Services")
 	local Creator = __vesper_require("Core/Creator")
@@ -2423,24 +2404,21 @@ __VESPER_MODULES["Components/Slider"] = function()
 
 		local card = Creator.New("Frame", {
 			Name = "Slider_" .. titleText,
-			Size = UDim2.new(1, 0, 0, if hasDesc then 96 else 80),
+			Size = UDim2.new(1, 0, 0, if hasDesc then 74 else 60),
 			ZIndex = 6,
-			Theme = {
-				BackgroundColor3 = "Surface",
-				BackgroundTransparency = "CardAlpha",
-			},
+			Theme = { BackgroundColor3 = "Surface" },
 			Parent = parentContainer,
 		}, {
-			Creator.Corner(16),
-			Creator.Padding(15, 18, 15, 18),
+			Creator.Corner(8),
+			Creator.Padding(10, 14, 10, 14),
 		})
 
-		local stroke = Creator.Stroke("Stroke", 1, 0.25)
+		local stroke = Creator.Stroke("Stroke", 1, 0)
 		stroke.Parent = card
 
 		local topRow = Creator.New("Frame", {
 			Name = "TopRow",
-			Size = UDim2.new(1, 0, 0, 24),
+			Size = UDim2.new(1, 0, 0, 20),
 			BackgroundTransparency = 1,
 			ZIndex = 7,
 			Parent = card,
@@ -2451,8 +2429,8 @@ __VESPER_MODULES["Components/Slider"] = function()
 			Size = UDim2.new(1, -76, 1, 0),
 			BackgroundTransparency = 1,
 			Text = titleText,
-			Font = Enum.Font.GothamBold,
-			TextSize = 14,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			ZIndex = 7,
@@ -2460,33 +2438,33 @@ __VESPER_MODULES["Components/Slider"] = function()
 			Parent = topRow,
 		})
 
-		-- Soft accent-tinted editable pill badge (matches Concept 4 "75°" badge!)
 		local valuePill = Creator.New("TextBox", {
 			Name = "ValuePill",
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, 0, 0.5, 0),
 			AutomaticSize = Enum.AutomaticSize.X,
-			Size = UDim2.fromOffset(44, 24),
+			Size = UDim2.fromOffset(38, 20),
 			Text = tostring(value) .. suffix,
 			Font = Enum.Font.GothamBold,
-			TextSize = 12,
+			TextSize = 11,
 			ClearTextOnFocus = false,
 			ZIndex = 8,
 			Theme = {
-				BackgroundColor3 = "AccentSoft",
+				BackgroundColor3 = "Input",
 				TextColor3 = "Accent",
 			},
 			Parent = topRow,
 		}, {
-			Creator.Corner(8),
-			Creator.Padding(0, 10, 0, 10),
+			Creator.Corner(5),
+			Creator.Stroke("Stroke", 1, 0),
+			Creator.Padding(0, 8, 0, 8),
 		})
 
 		if hasDesc then
 			Creator.New("TextLabel", {
 				Name = "Description",
-				Position = UDim2.fromOffset(0, 24),
-				Size = UDim2.new(1, -70, 0, 16),
+				Position = UDim2.fromOffset(0, 21),
+				Size = UDim2.new(1, -60, 0, 14),
 				BackgroundTransparency = 1,
 				Text = descText,
 				Font = Enum.Font.Gotham,
@@ -2494,7 +2472,7 @@ __VESPER_MODULES["Components/Slider"] = function()
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				ZIndex = 7,
-				Theme = { TextColor3 = "TextSecondary" },
+				Theme = { TextColor3 = "TextMuted" },
 				Parent = card,
 			})
 		end
@@ -2503,7 +2481,7 @@ __VESPER_MODULES["Components/Slider"] = function()
 			Name = "SliderHitArea",
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.new(0, 0, 1, 2),
-			Size = UDim2.new(1, 0, 0, 24),
+			Size = UDim2.new(1, 0, 0, 20),
 			BackgroundTransparency = 1,
 			Text = "",
 			ZIndex = 8,
@@ -2513,13 +2491,14 @@ __VESPER_MODULES["Components/Slider"] = function()
 		local track = Creator.New("Frame", {
 			Name = "Track",
 			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 9, 0.5, 0),
-			Size = UDim2.new(1, -18, 0, 6),
+			Position = UDim2.new(0, 7, 0.5, 0),
+			Size = UDim2.new(1, -14, 0, 4),
 			ZIndex = 8,
-			Theme = { BackgroundColor3 = "Divider" },
+			Theme = { BackgroundColor3 = "Input" },
 			Parent = hitArea,
 		}, {
 			Creator.PillCorner(),
+			Creator.Stroke("Stroke", 1, 0.3),
 		})
 
 		local fill = Creator.New("Frame", {
@@ -2532,18 +2511,17 @@ __VESPER_MODULES["Components/Slider"] = function()
 			Creator.PillCorner(),
 		})
 
-		-- Elevated crisp pure-white circular thumb (inset cleanly so it never overflows card edges)
 		local thumb = Creator.New("Frame", {
 			Name = "Thumb",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0, 0, 0.5, 0),
-			Size = UDim2.fromOffset(18, 18),
+			Size = UDim2.fromOffset(14, 14),
 			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 			ZIndex = 10,
 			Parent = track,
 		}, {
 			Creator.PillCorner(),
-			Creator.Stroke("Accent", 1.8, 0.35),
+			Creator.Stroke("Accent", 1.5, 0.25),
 		})
 
 		local thumbScale = Creator.New("UIScale", {
@@ -2631,8 +2609,8 @@ __VESPER_MODULES["Components/Slider"] = function()
 		hitArea.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 				dragging = true
-				Animator.Tween(thumbScale, { Scale = 1.18 }, "SpringTight")
-				Animator.Tween(stroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.4 }, "Snappy")
+				Animator.Tween(thumbScale, { Scale = 1.2 }, "SpringTight")
+				Animator.Tween(stroke, { Color = ThemeManager.Get("Accent") }, "Snappy")
 				updateFromX(input.Position.X)
 			end
 		end)
@@ -2647,7 +2625,7 @@ __VESPER_MODULES["Components/Slider"] = function()
 			if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
 				dragging = false
 				Animator.Tween(thumbScale, { Scale = 1 }, "SpringTight")
-				Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke"), Transparency = 0.25 }, "Snappy")
+				Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke") }, "Snappy")
 			end
 		end)
 
@@ -2659,13 +2637,13 @@ __VESPER_MODULES["Components/Slider"] = function()
 		card.MouseEnter:Connect(function()
 			Animator.Tween(card, { BackgroundColor3 = ThemeManager.Get("SurfaceHover") }, "Snappy")
 			if not dragging then
-				Animator.Tween(stroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.6 }, "Snappy")
+				Animator.Tween(stroke, { Color = ThemeManager.Get("StrokeStrong") }, "Snappy")
 			end
 		end)
 		card.MouseLeave:Connect(function()
 			Animator.Tween(card, { BackgroundColor3 = ThemeManager.Get("Surface") }, "Snappy")
 			if not dragging then
-				Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke"), Transparency = 0.25 }, "Snappy")
+				Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke") }, "Snappy")
 			end
 		end)
 
@@ -2702,7 +2680,7 @@ end
 -- === Module: Components/Tab ===
 __VESPER_MODULES["Components/Tab"] = function()
 	-- VesperUI :: Components/Tab.lua
-	-- Floating Icon Rail button + 2-column Bento scrollable page with smooth rising entrance choreography.
+	-- Clean left sidebar tab item (with icon + label + icon-only collapse support) + 2-column Bento canvas.
 
 	local Creator = __vesper_require("Core/Creator")
 	local Animator = __vesper_require("Core/Animator")
@@ -2711,6 +2689,7 @@ __VESPER_MODULES["Components/Tab"] = function()
 	local ThemeManager = __vesper_require("Themes/ThemeManager")
 
 	local Section = __vesper_require("Components/Section")
+	local Label = __vesper_require("Components/Label")
 	local Paragraph = __vesper_require("Components/Paragraph")
 	local Divider = __vesper_require("Components/Divider")
 	local Button = __vesper_require("Components/Button")
@@ -2726,6 +2705,7 @@ __VESPER_MODULES["Components/Tab"] = function()
 
 	type TabOptions = {
 		Title: string?,
+		Name: string?,
 		Icon: string?,
 		Columns: number?,
 	}
@@ -2791,28 +2771,44 @@ __VESPER_MODULES["Components/Tab"] = function()
 		self._active = false
 		self._searchItems = {}
 
-		-- Circular icon button inside the Detached Floating Icon Rail (38x38)
+		-- Clean sidebar navigation row (matches reference: 34px tall, icon + crisp label, subtle rounded pill)
 		local navBtn = Creator.New("TextButton", {
-			Name = "RailTab_" .. titleText,
-			Size = UDim2.fromOffset(38, 38),
+			Name = "TabBtn_" .. titleText,
+			Size = UDim2.new(1, 0, 0, 34),
 			BackgroundTransparency = 1,
 			Text = "",
-			ZIndex = 8,
-			Theme = { BackgroundColor3 = "Input" },
-			Parent = window._railList,
+			ClipsDescendants = true,
+			ZIndex = 7,
+			Theme = { BackgroundColor3 = "AccentSoft" },
+			Parent = window._tabList,
 		}, {
-			Creator.PillCorner(),
+			Creator.Corner(7),
+			Creator.Padding(0, 10, 0, 11),
 		})
 
-		local navIcon = Icons.Create(options.Icon or "grid", 17, ThemeManager.Get("TextSecondary"), 10)
-		navIcon.AnchorPoint = Vector2.new(0.5, 0.5)
-		navIcon.Position = UDim2.fromScale(0.5, 0.5)
+		local navIcon = Icons.Create(options.Icon or "grid", 15, ThemeManager.Get("TextSecondary"), 8)
+		navIcon.AnchorPoint = Vector2.new(0, 0.5)
+		navIcon.Position = UDim2.new(0, 0, 0.5, 0)
 		navIcon.Parent = navBtn
 
-		-- Attach crisp hover tooltip showing the tab title
+		local navLabel = Creator.New("TextLabel", {
+			Name = "Title",
+			Position = UDim2.fromOffset(24, 0),
+			Size = UDim2.new(1, -24, 1, 0),
+			BackgroundTransparency = 1,
+			Text = titleText,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 13,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			ZIndex = 8,
+			Theme = { TextColor3 = "TextSecondary" },
+			Parent = navBtn,
+		})
+
 		window._tooltip:Attach(navBtn, titleText)
 
-		-- Scrollable Bento page inside the Frameless Glass Workspace
+		-- Scrollable 2-Column Bento page
 		local page = Creator.New("ScrollingFrame", {
 			Name = "Page_" .. titleText,
 			Size = UDim2.fromScale(1, 1),
@@ -2824,22 +2820,23 @@ __VESPER_MODULES["Components/Tab"] = function()
 			Visible = false,
 			BorderSizePixel = 0,
 			ZIndex = 5,
-			Theme = { ScrollBarImageColor3 = "Stroke" },
+			Theme = { ScrollBarImageColor3 = "StrokeStrong" },
 			Parent = window._pageHost,
 		}, {
-			Creator.Padding(10, 24, 24, 24),
+			Creator.Padding(16, 18, 22, 18),
 		})
 
 		local pageLayout = Creator.List(14)
 		pageLayout.Parent = page
 
 		pageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-			page.CanvasSize = UDim2.fromOffset(0, pageLayout.AbsoluteContentSize.Y + 34)
+			page.CanvasSize = UDim2.fromOffset(0, pageLayout.AbsoluteContentSize.Y + 40)
 		end)
 
 		navBtn.MouseEnter:Connect(function()
 			if not self._active then
-				Animator.Tween(navBtn, { BackgroundTransparency = 0.35 }, "Snappy")
+				Animator.Tween(navBtn, { BackgroundColor3 = ThemeManager.Get("SurfaceHover"), BackgroundTransparency = 0.25 }, "Snappy")
+				Animator.Tween(navLabel, { TextColor3 = ThemeManager.Get("Text") }, "Snappy")
 				Icons.SetColor(navIcon, ThemeManager.Get("Text"))
 			end
 		end)
@@ -2847,15 +2844,12 @@ __VESPER_MODULES["Components/Tab"] = function()
 		navBtn.MouseLeave:Connect(function()
 			if not self._active then
 				Animator.Tween(navBtn, { BackgroundTransparency = 1 }, "Snappy")
+				Animator.Tween(navLabel, { TextColor3 = ThemeManager.Get("TextSecondary") }, "Snappy")
 				Icons.SetColor(navIcon, ThemeManager.Get("TextSecondary"))
 			end
 		end)
 
 		navBtn.MouseButton1Click:Connect(function()
-			Animator.PressBounce(navBtn, 0.9)
-			if window._minimized then
-				window:SetMinimized(false)
-			end
 			window:SelectTab(self)
 		end)
 
@@ -2863,7 +2857,7 @@ __VESPER_MODULES["Components/Tab"] = function()
 			self:_renderActive(true)
 		end))
 
-		-- Adaptive 2-column Bento layout resolver
+		-- Adaptive 2-column Bento resolver (places Section cards & standalone items cleanly into Left/Right columns)
 		local activeGroup: any = nil
 		local function resolveParent(itemOpts: { FullWidth: boolean?, Column: ("Left" | "Right")? }?): Instance
 			if columns <= 1 or (itemOpts and itemOpts.FullWidth) then
@@ -2893,6 +2887,7 @@ __VESPER_MODULES["Components/Tab"] = function()
 
 		self._navBtn = navBtn
 		self._navIcon = navIcon
+		self._navLabel = navLabel
 		self._page = page
 
 		self._ctx = {
@@ -2914,13 +2909,25 @@ __VESPER_MODULES["Components/Tab"] = function()
 		return self
 	end
 
+	function Tab:_setCollapsed(collapsed: boolean)
+		self._navLabel.Visible = not collapsed
+	end
+
 	function Tab:_renderActive(instant: boolean?)
 		local preset = if instant then "Instant" else "Snappy"
 		if self._active then
-			Animator.Tween(self._navBtn, { BackgroundTransparency = 1 }, preset)
-			Icons.SetColor(self._navIcon, ThemeManager.Get("TextOnAccent"))
+			Animator.Tween(self._navBtn, {
+				BackgroundColor3 = ThemeManager.Get("AccentSoft"),
+				BackgroundTransparency = 0,
+			}, preset)
+			Animator.Tween(self._navLabel, { TextColor3 = ThemeManager.Get("Text") }, preset)
+			Icons.SetColor(self._navIcon, ThemeManager.Get("Text"))
 		else
-			Animator.Tween(self._navBtn, { BackgroundTransparency = 1 }, preset)
+			Animator.Tween(self._navBtn, {
+				BackgroundColor3 = ThemeManager.Get("SurfaceHover"),
+				BackgroundTransparency = 1,
+			}, preset)
+			Animator.Tween(self._navLabel, { TextColor3 = ThemeManager.Get("TextSecondary") }, preset)
 			Icons.SetColor(self._navIcon, ThemeManager.Get("TextSecondary"))
 		end
 	end
@@ -2930,7 +2937,7 @@ __VESPER_MODULES["Components/Tab"] = function()
 		self:_renderActive(false)
 		if active then
 			self._page.Visible = true
-			self._page.Position = UDim2.fromOffset(0, 12)
+			self._page.Position = UDim2.fromOffset(0, 8)
 			Animator.Tween(self._page, { Position = UDim2.fromOffset(0, 0) }, "Smooth")
 		else
 			self._page.Visible = false
@@ -2948,6 +2955,10 @@ __VESPER_MODULES["Components/Tab"] = function()
 
 	function Tab:AddSection(optionsOrTitle: (Section.SectionOptions | string)?)
 		return Section.Create(self._ctx, optionsOrTitle)
+	end
+
+	function Tab:AddLabel(optionsOrText)
+		return Label.Create(self._ctx, optionsOrText)
 	end
 
 	function Tab:AddParagraph(options)
@@ -2988,6 +2999,7 @@ __VESPER_MODULES["Components/Tab"] = function()
 
 	-- Luna / Rayfield friendly Create* aliases
 	Tab.CreateSection = Tab.AddSection
+	Tab.CreateLabel = Tab.AddLabel
 	Tab.CreateParagraph = Tab.AddParagraph
 	Tab.CreateDivider = Tab.AddDivider
 	Tab.CreateButton = Tab.AddButton
@@ -3005,7 +3017,7 @@ end
 -- === Module: Components/Toggle ===
 __VESPER_MODULES["Components/Toggle"] = function()
 	-- VesperUI :: Components/Toggle.lua
-	-- Elevated Liquid Glass Bento Toggle card with crisp iOS/visionOS cobalt pill switch & spring thumb.
+	-- Crisp Midnight Slate toggle row matching reference: subtle bordered card + clean pill switch & white thumb.
 
 	local Creator = __vesper_require("Core/Creator")
 	local Animator = __vesper_require("Core/Animator")
@@ -3044,28 +3056,25 @@ __VESPER_MODULES["Components/Toggle"] = function()
 			Text = "",
 			ClipsDescendants = true,
 			ZIndex = 6,
-			Theme = {
-				BackgroundColor3 = "Surface",
-				BackgroundTransparency = "CardAlpha",
-			},
+			Theme = { BackgroundColor3 = "Surface" },
 			Parent = parentContainer,
 		}, {
-			Creator.Corner(16),
-			Creator.Padding(16, 18, 16, 18),
+			Creator.Corner(8),
+			Creator.Padding(11, 14, 11, 14),
 		})
 
-		local stroke = Creator.Stroke("Stroke", 1, 0.35)
+		local stroke = Creator.Stroke("Stroke", 1, 0)
 		stroke.Parent = card
 
 		local textWrap = Creator.New("Frame", {
 			Name = "TextWrap",
-			Size = UDim2.new(1, -60, 0, 0),
+			Size = UDim2.new(1, -54, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			ZIndex = 7,
 			Parent = card,
 		}, {
-			Creator.List(4),
+			Creator.List(3),
 		})
 
 		local titleLabel = Creator.New("TextLabel", {
@@ -3074,8 +3083,8 @@ __VESPER_MODULES["Components/Toggle"] = function()
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			Text = titleText,
-			Font = Enum.Font.GothamBold,
-			TextSize = 14,
+			Font = Enum.Font.GothamMedium,
+			TextSize = 13,
 			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			ZIndex = 7,
@@ -3090,51 +3099,50 @@ __VESPER_MODULES["Components/Toggle"] = function()
 			BackgroundTransparency = 1,
 			Text = descText,
 			Font = Enum.Font.Gotham,
-			TextSize = 12,
+			TextSize = 11,
 			TextWrapped = true,
 			LineHeight = 1.25,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Visible = hasDesc,
 			ZIndex = 7,
-			Theme = { TextColor3 = "TextSecondary" },
+			Theme = { TextColor3 = "TextMuted" },
 			Parent = textWrap,
 		})
 
-		-- Crisp Apple-style pill toggle (46x26)
+		-- Clean pill switch (42x22) matching reference
 		local track = Creator.New("Frame", {
 			Name = "Track",
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, 0, 0.5, 0),
-			Size = UDim2.fromOffset(46, 26),
+			Size = UDim2.fromOffset(42, 22),
 			ZIndex = 8,
 			Parent = card,
 		}, {
 			Creator.PillCorner(),
 		})
 
-		local trackStroke = Creator.Stroke("Stroke", 1, 0.35)
+		local trackStroke = Creator.Stroke("StrokeStrong", 1, 0.1)
 		trackStroke.Parent = track
 
 		local thumb = Creator.New("Frame", {
 			Name = "Thumb",
 			AnchorPoint = Vector2.new(0, 0.5),
 			Position = UDim2.new(0, 3, 0.5, 0),
-			Size = UDim2.fromOffset(20, 20),
+			Size = UDim2.fromOffset(16, 16),
 			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 			ZIndex = 9,
 			Parent = track,
 		}, {
 			Creator.PillCorner(),
-			Creator.Stroke("Shadow", 1, 0.88),
 		})
 
 		local lockOverlay = Creator.New("Frame", {
 			Name = "LockOverlay",
 			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 0.5,
+			BackgroundTransparency = 0.55,
 			Visible = locked,
 			ZIndex = 12,
-			Theme = { BackgroundColor3 = "Glass" },
+			Theme = { BackgroundColor3 = "Canvas" },
 			Parent = card,
 		})
 
@@ -3143,16 +3151,12 @@ __VESPER_MODULES["Components/Toggle"] = function()
 			local colorPreset = if instant then "Instant" else "Snappy"
 			if value then
 				Animator.Tween(track, { BackgroundColor3 = ThemeManager.Get("Accent") }, colorPreset)
-				Animator.Tween(trackStroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.45 }, colorPreset)
-				Animator.Tween(thumb, {
-					Position = UDim2.new(0, 23, 0.5, 0),
-				}, preset)
+				Animator.Tween(trackStroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.35 }, colorPreset)
+				Animator.Tween(thumb, { Position = UDim2.new(0, 23, 0.5, 0) }, preset)
 			else
-				Animator.Tween(track, { BackgroundColor3 = ThemeManager.Get("Divider") }, colorPreset)
-				Animator.Tween(trackStroke, { Color = ThemeManager.Get("Stroke"), Transparency = 0.25 }, colorPreset)
-				Animator.Tween(thumb, {
-					Position = UDim2.new(0, 3, 0.5, 0),
-				}, preset)
+				Animator.Tween(track, { BackgroundColor3 = ThemeManager.Get("Input") }, colorPreset)
+				Animator.Tween(trackStroke, { Color = ThemeManager.Get("StrokeStrong"), Transparency = 0.1 }, colorPreset)
+				Animator.Tween(thumb, { Position = UDim2.new(0, 3, 0.5, 0) }, preset)
 			end
 		end
 
@@ -3170,12 +3174,12 @@ __VESPER_MODULES["Components/Toggle"] = function()
 				return
 			end
 			Animator.Tween(card, { BackgroundColor3 = ThemeManager.Get("SurfaceHover") }, "Snappy")
-			Animator.Tween(stroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.6 }, "Snappy")
+			Animator.Tween(stroke, { Color = ThemeManager.Get("StrokeStrong") }, "Snappy")
 		end)
 
 		card.MouseLeave:Connect(function()
 			Animator.Tween(card, { BackgroundColor3 = ThemeManager.Get("Surface") }, "Snappy")
-			Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke"), Transparency = 0.35 }, "Snappy")
+			Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke") }, "Snappy")
 		end)
 
 		local api = {
@@ -3275,9 +3279,11 @@ end
 -- === Module: Components/Window ===
 __VESPER_MODULES["Components/Window"] = function()
 	-- VesperUI :: Components/Window.lua
-	-- Concept 4 Architecture: Detached Floating Vertical Icon Rail + Frameless Liquid Alabaster Glass Workspace.
-	-- Features gliding royal-cobalt circular rail highlight, collapse-to-rail minimize mode,
-	-- breadcrumb + bold page header, expanding pill search, mouse+touch drag & resize, and responsive scaling.
+	-- Midnight Slate Pro Dashboard matching reference:
+	--   • 44px pipe-separated topbar (Logo + Title | SubTitle/Invite | Version, expandable search, collapse, close)
+	--   • Collapsible left sidebar with tier/user header, gliding Arctic Sky Blue active indicator, & dotted divider grip
+	--   • 2-column Bento Section Card workspace + subtle bottom-right resize handle
+	--   • Full feature set: CreateHomeTab, auto-save ConfigurationSaving, Notifications, Dialogs, MobileToggle
 
 	local Services = __vesper_require("Core/Services")
 	local Creator = __vesper_require("Core/Creator")
@@ -3302,9 +3308,14 @@ __VESPER_MODULES["Components/Window"] = function()
 	type WindowOptions = {
 		Title: string?,
 		SubTitle: string?,
+		Invite: string?,
+		Version: string?,
+		UserTitle: string?,
+		UserSubtitle: string?,
 		Icon: string?,
 		Size: UDim2?,
 		MinSize: Vector2?,
+		SidebarWidth: number?,
 		Theme: string?,
 		ToggleKey: Enum.KeyCode?,
 		ShowSearch: boolean?,
@@ -3317,8 +3328,8 @@ __VESPER_MODULES["Components/Window"] = function()
 		}?,
 	}
 
-	local RAIL_WIDTH = 54
-	local RAIL_GAP = 16
+	local TOPBAR_HEIGHT = 44
+	local COLLAPSED_SIDEBAR_WIDTH = 54
 
 	function Window.Create(options: WindowOptions, sharedFlags: { [string]: any }?)
 		local self = setmetatable({}, Window)
@@ -3327,12 +3338,23 @@ __VESPER_MODULES["Components/Window"] = function()
 			ThemeManager.SetTheme(options.Theme, true)
 		end
 
-		local workspaceName = options.Title or "Vesper"
-		local sheetBaseSize = options.Size or UDim2.fromOffset(660, 470)
-		local minSize = options.MinSize or Vector2.new(500, 350)
+		local titleText = options.Title or "Vesper"
+		local inviteText = if options.Invite and options.Invite ~= "" then options.Invite else (options.SubTitle or "")
+		local versionText = options.Version or ""
+		local baseSize = options.Size or UDim2.fromOffset(760, 490)
+		local minSize = options.MinSize or Vector2.new(560, 360)
+		local sidebarWidth = options.SidebarWidth or 154
 		local toggleKey = options.ToggleKey or Enum.KeyCode.RightControl
 		local showSearch = if options.ShowSearch == nil then true else options.ShowSearch
 		local resizable = if options.Resizable == nil then true else options.Resizable
+
+		local localPlayer = Services.GetLocalPlayer()
+		local userTitle = if options.UserTitle and options.UserTitle ~= ""
+			then options.UserTitle
+			else (if localPlayer then localPlayer.DisplayName else "Premium")
+		local userSubtitle = if options.UserSubtitle and options.UserSubtitle ~= ""
+			then options.UserSubtitle
+			else (if localPlayer then ("@" .. localPlayer.Name) else "Lifetime")
 
 		local maid = Maid.new()
 		self._maid = maid
@@ -3340,8 +3362,11 @@ __VESPER_MODULES["Components/Window"] = function()
 		self._activeTab = nil
 		self._visible = true
 		self._minimized = false
+		self._sidebarCollapsed = false
+		self._sidebarWidth = sidebarWidth
 		self._toggleKey = toggleKey
-		self._workspaceName = workspaceName
+		self._workspaceName = titleText
+		self._savedSize = baseSize
 		self.Flags = sharedFlags or {}
 		self.Destroyed = Signal.new()
 
@@ -3356,10 +3381,9 @@ __VESPER_MODULES["Components/Window"] = function()
 		if type(options.ConfigurationSaving) == "table" and options.ConfigurationSaving.Enabled then
 			self._autoSaveEnabled = true
 			self._autoSaveFile = options.ConfigurationSaving.FileName or "default"
-			local folder = options.ConfigurationSaving.FolderName or (workspaceName .. "_Configs")
+			local folder = options.ConfigurationSaving.FolderName or (titleText .. "_Configs")
 			self.ConfigManager = ConfigManager.new(folder, self)
 
-			-- Automatically restore saved flags shortly after user finishes declaring tabs/controls
 			task.delay(0.35, function()
 				if not self._hasLoadedConfig and not self._maid._destroyed then
 					self:LoadConfiguration()
@@ -3369,7 +3393,7 @@ __VESPER_MODULES["Components/Window"] = function()
 
 		-- Root ScreenGui
 		local screenGui = Creator.New("ScreenGui", {
-			Name = "VesperUI_" .. workspaceName,
+			Name = "VesperUI_" .. titleText,
 			ResetOnSpawn = false,
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 			IgnoreGuiInset = true,
@@ -3386,342 +3410,204 @@ __VESPER_MODULES["Components/Window"] = function()
 		self._notifications = Notification.new(screenGui)
 		maid:GiveTask(self._notifications)
 
-		-- Transparent root group holding BOTH the Detached Floating Icon Rail & the Frameless Glass Sheet
-		local rootGroup = Creator.New("Frame", {
-			Name = "VesperRootGroup",
+		-- Main Window Shell
+		local main = Creator.New("Frame", {
+			Name = "VesperWindow",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(RAIL_WIDTH + RAIL_GAP + sheetBaseSize.X.Offset, sheetBaseSize.Y.Offset),
-			BackgroundTransparency = 1,
+			Size = baseSize,
 			ClipsDescendants = false,
 			ZIndex = 2,
+			Theme = {
+				BackgroundColor3 = "Canvas",
+				BackgroundTransparency = "WindowAlpha",
+			},
 			Parent = screenGui,
+		}, {
+			Creator.Corner(10),
+			Creator.Stroke("StrokeStrong", 1, 0),
 		})
-		self.Main = rootGroup
+		self.Main = main
+
+		Creator.AmbientShadow(main, 10, false)
 
 		local winScale = Creator.New("UIScale", {
-			Scale = 0.92,
-			Parent = rootGroup,
+			Scale = 0.93,
+			Parent = main,
 		})
 		self._winScale = winScale
 
 		local function getResponsiveScale(): number
 			local vp = Services.GetViewportSize()
-			local targetW = rootGroup.Size.X.Offset
-			local targetH = rootGroup.Size.Y.Offset
-			local scaleX = (vp.X - 28) / math.max(1, targetW)
-			local scaleY = (vp.Y - 28) / math.max(1, targetH)
+			local targetW = main.Size.X.Offset
+			local targetH = main.Size.Y.Offset
+			local scaleX = (vp.X - 24) / math.max(1, targetW)
+			local scaleY = (vp.Y - 24) / math.max(1, targetH)
 			return math.clamp(math.min(1, scaleX, scaleY), 0.56, 1)
 		end
 		self._getResponsiveScale = getResponsiveScale
 
-		-- =========================================================================
-		-- 1. DETACHED FLOATING VERTICAL ICON RAIL (Left Capsule — matches Concept 4!)
-		-- =========================================================================
-		local rail = Creator.New("Frame", {
-			Name = "FloatingIconRail",
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 0, 0.5, 0),
-			Size = UDim2.fromOffset(RAIL_WIDTH, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			ZIndex = 5,
-			Theme = {
-				BackgroundColor3 = "Rail",
-				BackgroundTransparency = "RailAlpha",
-			},
-			Parent = rootGroup,
-		}, {
-			Creator.Corner(27),
-			Creator.GlassRim(1.3),
-			Creator.Padding(12, 8, 14, 8),
-		})
-		Creator.AmbientShadow(rail, 27, true)
-		self._rail = rail
-
-		local railInner = Creator.New("Frame", {
-			Name = "RailStack",
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			ZIndex = 6,
-			Parent = rail,
-		}, {
-			Creator.List(10, Enum.FillDirection.Vertical, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top),
-		})
-
-		-- Top Brand Spark button (also acts as a subtle drag/collapse handle!)
-		local brandBtn = Creator.New("TextButton", {
-			Name = "BrandSpark",
-			Size = UDim2.fromOffset(38, 38),
-			BackgroundTransparency = 1,
-			Text = "",
-			ZIndex = 8,
-			Parent = railInner,
-		}, {
-			Creator.PillCorner(),
-		})
-		local brandIcon = Icons.Create(options.Icon or "spark", 18, ThemeManager.Get("Text"), 9)
-		brandIcon.AnchorPoint = Vector2.new(0.5, 0.5)
-		brandIcon.Position = UDim2.fromScale(0.5, 0.5)
-		brandIcon.Parent = brandBtn
-		self._tooltip:Attach(brandBtn, workspaceName .. " — Click to collapse / expand")
-
-		maid:GiveTask(ThemeManager.OnChange(function(palette)
-			Icons.SetColor(brandIcon, palette.Text)
-		end))
-
-		brandBtn.MouseButton1Click:Connect(function()
-			Animator.PressBounce(brandBtn, 0.9)
-			self:SetMinimized(not self._minimized)
-		end)
-
-		-- Subtle hairline divider below brand spark
-		Creator.New("Frame", {
-			Name = "RailDivider",
-			Size = UDim2.fromOffset(22, 1),
-			BackgroundTransparency = 0.35,
-			ZIndex = 7,
-			Theme = { BackgroundColor3 = "Divider" },
-			Parent = railInner,
-		})
-
-		-- Tab icons wrapper (holds gliding circular cobalt ActiveOrb behind tab buttons!)
-		local railTabsHolder = Creator.New("Frame", {
-			Name = "RailTabsHolder",
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			ZIndex = 6,
-			Parent = railInner,
-		})
-
-		local activeOrb = Creator.New("Frame", {
-			Name = "ActiveOrb",
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, 0),
-			Size = UDim2.fromOffset(38, 38),
-			Visible = false,
-			ZIndex = 7,
-			Theme = { BackgroundColor3 = "Accent" },
-			Parent = railTabsHolder,
-		}, {
-			Creator.PillCorner(),
-			Creator.Stroke("Accent", 3, 0.78),
-		})
-
-		local railList = Creator.New("Frame", {
-			Name = "RailTabList",
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			ZIndex = 8,
-			Parent = railTabsHolder,
-		}, {
-			Creator.List(8, Enum.FillDirection.Vertical, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top),
-		})
-
-		self._railList = railList
-		self._activeOrb = activeOrb
-
-		-- Spacer + Bottom green online status dot (matches Concept 4!)
-		local statusWrap = Creator.New("Frame", {
-			Name = "StatusWrap",
-			Size = UDim2.fromOffset(38, 28),
-			BackgroundTransparency = 1,
-			ZIndex = 8,
-			Parent = railInner,
-		})
-
-		local localPlayer = Services.GetLocalPlayer()
-		local userText = if localPlayer then localPlayer.DisplayName else "Studio User"
-		local statusDot = Creator.New("Frame", {
-			Name = "OnlineDot",
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, -2),
-			Size = UDim2.fromOffset(10, 10),
-			ZIndex = 9,
-			Theme = { BackgroundColor3 = "Success" },
-			Parent = statusWrap,
-		}, {
-			Creator.PillCorner(),
-			Creator.Stroke("SurfaceElevated", 2, 0.2),
-		})
-		self._tooltip:Attach(statusWrap, userText .. " · Online")
-
-		-- =========================================================================
-		-- 2. FRAMELESS LIQUID GLASS WORKSPACE SHEET (Right Canvas — matches Concept 4!)
-		-- =========================================================================
-		local sheet = Creator.New("Frame", {
-			Name = "LiquidGlassSheet",
-			Position = UDim2.fromOffset(RAIL_WIDTH + RAIL_GAP, 0),
-			Size = UDim2.new(0, sheetBaseSize.X.Offset, 1, 0),
-			ClipsDescendants = false,
-			ZIndex = 3,
-			Theme = {
-				BackgroundColor3 = "Glass",
-				BackgroundTransparency = "GlassAlpha",
-			},
-			Parent = rootGroup,
-		}, {
-			Creator.Corner(22),
-			Creator.GlassRim(1.4),
-		})
-		Creator.AmbientShadow(sheet, 22, false)
-		self._sheet = sheet
-
-		local sheetScale = Creator.New("UIScale", {
-			Scale = 1,
-			Parent = sheet,
-		})
-		self._sheetScale = sheetScale
-
-		-- Clipped interior of glass sheet
-		local sheetClip = Creator.New("Frame", {
-			Name = "SheetInterior",
+		-- Clipped interior
+		local clipRoot = Creator.New("Frame", {
+			Name = "Interior",
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
 			ClipsDescendants = true,
-			ZIndex = 4,
-			Parent = sheet,
+			ZIndex = 3,
+			Parent = main,
 		}, {
-			Creator.Corner(22),
+			Creator.Corner(10),
 		})
 
-		-- Delicate top-to-bottom specular frosted light sheen inside glass sheet
-		Creator.New("Frame", {
-			Name = "GlassSheen",
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-			BackgroundTransparency = 0.88,
-			ZIndex = 4,
-			Parent = sheetClip,
-		}, {
-			Creator.New("UIGradient", {
-				Rotation = 90,
-				Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0.0, 0.0),
-					NumberSequenceKeypoint.new(0.35, 0.85),
-					NumberSequenceKeypoint.new(1.0, 1.0),
-				}),
-			}),
-		})
-
-		-- Airy Integrated Header (78px — breadcrumb + bold page title on left, pill search + window controls on right)
-		local header = Creator.New("Frame", {
-			Name = "WorkspaceHeader",
-			Size = UDim2.new(1, 0, 0, 78),
+		-- =========================================================================
+		-- 1. TOPBAR (44px — Logo + Title | Invite | Version   ...   Search, Collapse, Close)
+		-- =========================================================================
+		local topbar = Creator.New("Frame", {
+			Name = "Topbar",
+			Size = UDim2.new(1, 0, 0, TOPBAR_HEIGHT),
 			BackgroundTransparency = 1,
 			ZIndex = 6,
-			Parent = sheetClip,
+			Parent = clipRoot,
 		}, {
-			Creator.Padding(18, 24, 8, 24),
+			Creator.Padding(0, 12, 0, 14),
 		})
 
-		local titleBlock = Creator.New("Frame", {
-			Name = "TitleBlock",
-			Size = UDim2.new(0.52, 0, 1, 0),
+		-- 1px bottom hairline under topbar
+		Creator.New("Frame", {
+			Name = "TopbarDivider",
+			Position = UDim2.fromOffset(0, TOPBAR_HEIGHT),
+			Size = UDim2.new(1, 0, 0, 1),
+			ZIndex = 7,
+			Theme = { BackgroundColor3 = "Divider" },
+			Parent = clipRoot,
+		})
+
+		-- Left pipe-separated brand bar
+		local brandRow = Creator.New("Frame", {
+			Name = "BrandRow",
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 0, 0.5, 0),
+			Size = UDim2.new(0.65, 0, 0, 24),
 			BackgroundTransparency = 1,
 			ZIndex = 7,
-			Parent = header,
+			Parent = topbar,
 		}, {
-			Creator.List(2),
+			Creator.List(10, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center),
 		})
 
-		local breadcrumbLabel = Creator.New("TextLabel", {
-			Name = "Breadcrumb",
-			Size = UDim2.new(1, 0, 0, 15),
-			BackgroundTransparency = 1,
-			Text = workspaceName .. " / Controls",
-			Font = Enum.Font.GothamMedium,
-			TextSize = 12,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			ZIndex = 7,
-			Theme = { TextColor3 = "TextMuted" },
-			Parent = titleBlock,
-		})
-		self._breadcrumbLabel = breadcrumbLabel
+		local logoIcon = Icons.Create(options.Icon or "moon", 16, ThemeManager.Get("Text"), 8)
+		logoIcon.Parent = brandRow
 
-		local activeTabLabel = Creator.New("TextLabel", {
-			Name = "PageTitle",
-			Size = UDim2.new(1, 0, 0, 28),
+		maid:GiveTask(ThemeManager.OnChange(function(palette)
+			Icons.SetColor(logoIcon, palette.Text)
+		end))
+
+		local titleLabel = Creator.New("TextLabel", {
+			Name = "Title",
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(0, 20),
 			BackgroundTransparency = 1,
-			Text = "",
+			Text = titleText,
 			Font = Enum.Font.GothamBold,
-			TextSize = 22,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			ZIndex = 7,
+			TextSize = 13,
+			ZIndex = 8,
 			Theme = { TextColor3 = "Text" },
-			Parent = titleBlock,
+			Parent = brandRow,
 		})
-		self._activeTabLabel = activeTabLabel
+		self._titleLabel = titleLabel
 
-		-- Right header controls (Pill Search Bar + Minimize-to-Rail + Hide)
-		local rightControls = Creator.New("Frame", {
-			Name = "HeaderControls",
+		local function addTopPipe()
+			Creator.New("Frame", {
+				Name = "Pipe",
+				Size = UDim2.fromOffset(1, 13),
+				ZIndex = 8,
+				Theme = { BackgroundColor3 = "StrokeStrong" },
+				Parent = brandRow,
+			})
+		end
+
+		if inviteText ~= "" then
+			addTopPipe()
+			Creator.New("TextLabel", {
+				Name = "InviteOrSub",
+				AutomaticSize = Enum.AutomaticSize.X,
+				Size = UDim2.fromOffset(0, 20),
+				BackgroundTransparency = 1,
+				Text = inviteText,
+				Font = Enum.Font.GothamBold,
+				TextSize = 12,
+				ZIndex = 8,
+				Theme = { TextColor3 = "Text" },
+				Parent = brandRow,
+			})
+		end
+
+		if versionText ~= "" then
+			addTopPipe()
+			Creator.New("TextLabel", {
+				Name = "Version",
+				AutomaticSize = Enum.AutomaticSize.X,
+				Size = UDim2.fromOffset(0, 20),
+				BackgroundTransparency = 1,
+				Text = versionText,
+				Font = Enum.Font.GothamMedium,
+				TextSize = 12,
+				ZIndex = 8,
+				Theme = { TextColor3 = "TextSecondary" },
+				Parent = brandRow,
+			})
+		end
+
+		-- Right topbar controls (Expandable inline search + Search Icon + Collapse + Close)
+		local controlsRow = Creator.New("Frame", {
+			Name = "Controls",
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, 0, 0.5, 0),
-			Size = UDim2.new(0.48, 0, 0, 34),
+			Size = UDim2.new(0.45, 0, 0, 28),
 			BackgroundTransparency = 1,
-			ZIndex = 7,
-			Parent = header,
+			ZIndex = 8,
+			Parent = topbar,
 		}, {
-			Creator.List(8, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center),
+			Creator.List(4, Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center),
 		})
 
+		local searchOpen = false
+		local searchWrap: Frame? = nil
+		local searchBox: TextBox? = nil
+
 		if showSearch then
-			local searchFrame = Creator.New("Frame", {
-				Name = "SearchPill",
-				Size = UDim2.fromOffset(174, 34),
+			searchWrap = Creator.New("Frame", {
+				Name = "InlineSearch",
+				Size = UDim2.fromOffset(0, 26),
+				ClipsDescendants = true,
+				Visible = false,
 				ZIndex = 8,
-				Theme = {
-					BackgroundColor3 = "Surface",
-					BackgroundTransparency = "CardAlpha",
-				},
-				Parent = rightControls,
+				Theme = { BackgroundColor3 = "Input" },
+				Parent = controlsRow,
 			}, {
-				Creator.PillCorner(),
-				Creator.Padding(0, 12, 0, 12),
+				Creator.Corner(6),
+				Creator.Stroke("Stroke", 1, 0),
+				Creator.Padding(0, 8, 0, 8),
 			})
-			local searchStroke = Creator.Stroke("Stroke", 1, 0.2)
-			searchStroke.Parent = searchFrame
 
-			local sIcon = Icons.Create("search-vector", 13, ThemeManager.Get("TextMuted"), 9)
-			sIcon.AnchorPoint = Vector2.new(0, 0.5)
-			sIcon.Position = UDim2.new(0, 0, 0.5, 0)
-			sIcon.Parent = searchFrame
-
-			local searchBox = Creator.New("TextBox", {
+			searchBox = Creator.New("TextBox", {
 				Name = "SearchBox",
-				Position = UDim2.fromOffset(20, 0),
-				Size = UDim2.new(1, -20, 1, 0),
+				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
 				Text = "",
-				PlaceholderText = "Search...",
+				PlaceholderText = "Search controls...",
 				Font = Enum.Font.Gotham,
-				TextSize = 12,
+				TextSize = 11,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				ClearTextOnFocus = false,
-				ClipsDescendants = true,
 				ZIndex = 9,
 				Theme = {
 					TextColor3 = "Text",
 					PlaceholderColor3 = "TextMuted",
 				},
-				Parent = searchFrame,
+				Parent = searchWrap,
 			})
 
-			searchBox.Focused:Connect(function()
-				Animator.Tween(searchStroke, { Color = ThemeManager.Get("Accent"), Transparency = 0 }, "Snappy")
-				Animator.Tween(searchFrame, { Size = UDim2.fromOffset(204, 34) }, "Smooth")
-			end)
-			searchBox.FocusLost:Connect(function()
-				Animator.Tween(searchStroke, { Color = ThemeManager.Get("Stroke"), Transparency = 0.2 }, "Snappy")
-				if searchBox.Text == "" then
-					Animator.Tween(searchFrame, { Size = UDim2.fromOffset(174, 34) }, "Smooth")
-				end
-			end)
 			searchBox:GetPropertyChangedSignal("Text"):Connect(function()
 				local q = searchBox.Text
 				for _, tab in ipairs(self._tabs) do
@@ -3730,30 +3616,29 @@ __VESPER_MODULES["Components/Window"] = function()
 			end)
 		end
 
-		local function makeCircleBtn(iconName: string, hoverColorToken: string, tipText: string, onClick: () -> ())
+		local function makeTopBtn(iconName: string, hoverColorToken: string, tipText: string, onClick: () -> ())
 			local b = Creator.New("TextButton", {
 				Name = "Btn_" .. iconName,
-				Size = UDim2.fromOffset(32, 32),
-				BackgroundTransparency = 0,
+				Size = UDim2.fromOffset(26, 26),
+				BackgroundTransparency = 1,
 				Text = "",
 				ZIndex = 9,
-				Theme = { BackgroundColor3 = "Surface" },
-				Parent = rightControls,
+				Theme = { BackgroundColor3 = "SurfaceHover" },
+				Parent = controlsRow,
 			}, {
-				Creator.PillCorner(),
-				Creator.Stroke("Stroke", 1, 0.25),
+				Creator.Corner(6),
 			})
-			local ico = Icons.Create(iconName, 11, ThemeManager.Get("TextSecondary"), 10)
+			local ico = Icons.Create(iconName, 13, ThemeManager.Get("TextSecondary"), 10)
 			ico.AnchorPoint = Vector2.new(0.5, 0.5)
 			ico.Position = UDim2.fromScale(0.5, 0.5)
 			ico.Parent = b
 
 			b.MouseEnter:Connect(function()
-				Animator.Tween(b, { BackgroundColor3 = ThemeManager.Get("SurfaceHover") }, "Snappy")
+				Animator.Tween(b, { BackgroundTransparency = 0 }, "Snappy")
 				Icons.SetColor(ico, ThemeManager.Get(hoverColorToken))
 			end)
 			b.MouseLeave:Connect(function()
-				Animator.Tween(b, { BackgroundColor3 = ThemeManager.Get("Surface") }, "Snappy")
+				Animator.Tween(b, { BackgroundTransparency = 1 }, "Snappy")
 				Icons.SetColor(ico, ThemeManager.Get("TextSecondary"))
 			end)
 			b.MouseButton1Click:Connect(onClick)
@@ -3761,71 +3646,253 @@ __VESPER_MODULES["Components/Window"] = function()
 			return b
 		end
 
-		makeCircleBtn("minimize", "Accent", "Collapse to Floating Rail", function()
-			self:SetMinimized(true)
+		if showSearch and searchWrap and searchBox then
+			makeTopBtn("search-vector", "Text", "Search controls", function()
+				searchOpen = not searchOpen
+				if searchOpen then
+					searchWrap.Visible = true
+					Animator.Tween(searchWrap, { Size = UDim2.fromOffset(168, 26) }, "Smooth")
+					searchBox:CaptureFocus()
+				else
+					searchBox.Text = ""
+					Animator.Tween(searchWrap, { Size = UDim2.fromOffset(0, 26) }, "Smooth", function()
+						if not searchOpen and searchWrap then
+							searchWrap.Visible = false
+						end
+					end)
+				end
+			end)
+		end
+
+		makeTopBtn("collapse", "Text", "Minimize / Expand window", function()
+			self:SetMinimized(not self._minimized)
 		end)
 
-		makeCircleBtn("close", "Danger", "Hide UI (" .. toggleKey.Name .. " to reopen)", function()
+		makeTopBtn("close", "Danger", "Hide UI (" .. toggleKey.Name .. " to reopen)", function()
 			self:SetVisible(false)
 		end)
 
-		-- Subtle hairline separating header from Bento workspace
-		Creator.New("Frame", {
-			Name = "HeaderLine",
-			Position = UDim2.new(0, 24, 0, 77),
-			Size = UDim2.new(1, -48, 0, 1),
-			BackgroundTransparency = 0.45,
-			ZIndex = 6,
-			Theme = { BackgroundColor3 = "Divider" },
-			Parent = sheetClip,
+		-- =========================================================================
+		-- 2. BODY SPLIT (Collapsible Left Sidebar + Dotted Grip + 2-Col Bento Area)
+		-- =========================================================================
+		local body = Creator.New("Frame", {
+			Name = "Body",
+			Position = UDim2.fromOffset(0, TOPBAR_HEIGHT + 1),
+			Size = UDim2.new(1, 0, 1, -(TOPBAR_HEIGHT + 1)),
+			BackgroundTransparency = 1,
+			ClipsDescendants = true,
+			ZIndex = 4,
+			Parent = clipRoot,
 		})
+		self._body = body
 
-		-- Bento Page Host
-		local pageHost = Creator.New("Frame", {
-			Name = "PageHost",
-			Position = UDim2.fromOffset(0, 82),
-			Size = UDim2.new(1, 0, 1, -82),
+		-- Left Sidebar
+		local sidebar = Creator.New("Frame", {
+			Name = "Sidebar",
+			Size = UDim2.new(0, sidebarWidth, 1, 0),
 			BackgroundTransparency = 1,
 			ClipsDescendants = true,
 			ZIndex = 5,
-			Parent = sheetClip,
+			Parent = body,
 		})
-		self._pageHost = pageHost
+		self._sidebar = sidebar
 
-		-- Dragging (Mouse + Touch) from Header OR Floating Rail background
-		local dragging = false
-		local dragStart = Vector2.zero
-		local startPos = rootGroup.Position
+		-- Top User / Tier Block inside Sidebar ("Premium / Lifetime" in reference!)
+		local tierBlock = Creator.New("Frame", {
+			Name = "TierHeader",
+			Size = UDim2.new(1, 0, 0, 56),
+			BackgroundTransparency = 1,
+			ZIndex = 6,
+			Parent = sidebar,
+		}, {
+			Creator.Padding(12, 12, 10, 16),
+			Creator.List(2),
+		})
+		self._tierBlock = tierBlock
 
-		local function beginDrag(input)
-			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-				dragging = true
-				dragStart = Vector2.new(input.Position.X, input.Position.Y)
-				startPos = rootGroup.Position
+		local userTitleLabel = Creator.New("TextLabel", {
+			Name = "UserTitle",
+			Size = UDim2.new(1, 0, 0, 17),
+			BackgroundTransparency = 1,
+			Text = userTitle,
+			Font = Enum.Font.GothamBold,
+			TextSize = 13,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			ZIndex = 7,
+			Theme = { TextColor3 = "Text" },
+			Parent = tierBlock,
+		})
+		self._userTitleLabel = userTitleLabel
+
+		local userSubLabel = Creator.New("TextLabel", {
+			Name = "UserSubtitle",
+			Size = UDim2.new(1, 0, 0, 14),
+			BackgroundTransparency = 1,
+			Text = userSubtitle,
+			Font = Enum.Font.Gotham,
+			TextSize = 11,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			ZIndex = 7,
+			Theme = { TextColor3 = "TextMuted" },
+			Parent = tierBlock,
+		})
+		self._userSubLabel = userSubLabel
+
+		-- Subtle hairline under Tier block
+		Creator.New("Frame", {
+			Name = "TierDivider",
+			Position = UDim2.fromOffset(0, 56),
+			Size = UDim2.new(1, 0, 0, 1),
+			ZIndex = 6,
+			Theme = { BackgroundColor3 = "Divider" },
+			Parent = sidebar,
+		})
+
+		-- Sidebar Tab List
+		local tabScroll = Creator.New("ScrollingFrame", {
+			Name = "TabScroll",
+			Position = UDim2.fromOffset(0, 57),
+			Size = UDim2.new(1, 0, 1, -57),
+			BackgroundTransparency = 1,
+			CanvasSize = UDim2.fromOffset(0, 0),
+			ScrollBarThickness = 2,
+			BorderSizePixel = 0,
+			ZIndex = 5,
+			Theme = { ScrollBarImageColor3 = "StrokeStrong" },
+			Parent = sidebar,
+		}, {
+			Creator.Padding(10, 9, 12, 9),
+		})
+
+		local tabList = Creator.New("Frame", {
+			Name = "TabList",
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			ZIndex = 6,
+			Parent = tabScroll,
+		})
+		local tabLayout = Creator.List(4)
+		tabLayout.Parent = tabList
+
+		tabLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+			tabScroll.CanvasSize = UDim2.fromOffset(0, tabLayout.AbsoluteContentSize.Y + 22)
+		end)
+
+		-- Gliding Arctic Sky Blue vertical left indicator bar on the active tab (exact reference!)
+		local activeBar = Creator.New("Frame", {
+			Name = "ActiveBar",
+			Position = UDim2.fromOffset(0, 8),
+			Size = UDim2.fromOffset(3, 18),
+			Visible = false,
+			ZIndex = 10,
+			Theme = { BackgroundColor3 = "Accent" },
+			Parent = tabScroll,
+		}, {
+			Creator.PillCorner(),
+		})
+
+		self._tabList = tabList
+		self._activeBar = activeBar
+
+		-- Vertical hairline divider separating Sidebar and Content Area
+		local sidebarDivider = Creator.New("Frame", {
+			Name = "SidebarDivider",
+			Position = UDim2.fromOffset(sidebarWidth, 0),
+			Size = UDim2.new(0, 1, 1, 0),
+			ZIndex = 7,
+			Theme = { BackgroundColor3 = "Divider" },
+			Parent = body,
+		})
+		self._sidebarDivider = sidebarDivider
+
+		-- Signature Dotted Collapse Grip Pill centered right on the Sidebar Divider!
+		local gripBtn = Creator.New("TextButton", {
+			Name = "SidebarGrip",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0, sidebarWidth, 0.5, 0),
+			Size = UDim2.fromOffset(10, 26),
+			Text = "",
+			ZIndex = 12,
+			Theme = { BackgroundColor3 = "SurfaceElevated" },
+			Parent = body,
+		}, {
+			Creator.Corner(5),
+			Creator.Stroke("StrokeStrong", 1, 0.15),
+		})
+		self._gripBtn = gripBtn
+		self._tooltip:Attach(gripBtn, "Toggle sidebar width")
+
+		-- 2x3 micro dots inside the grip pill
+		for r = 0, 2 do
+			for c = 0, 1 do
+				Creator.New("Frame", {
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.new(0, 3 + c * 4, 0, 8 + r * 5),
+					Size = UDim2.fromOffset(2, 2),
+					ZIndex = 13,
+					Theme = { BackgroundColor3 = "TextMuted" },
+					Parent = gripBtn,
+				}, {
+					Creator.PillCorner(),
+				})
 			end
 		end
 
-		header.InputBegan:Connect(beginDrag)
-		rail.InputBegan:Connect(beginDrag)
+		gripBtn.MouseEnter:Connect(function()
+			Animator.Tween(gripBtn, { BackgroundColor3 = ThemeManager.Get("AccentSoft") }, "Snappy")
+		end)
+		gripBtn.MouseLeave:Connect(function()
+			Animator.Tween(gripBtn, { BackgroundColor3 = ThemeManager.Get("SurfaceElevated") }, "Snappy")
+		end)
+		gripBtn.MouseButton1Click:Connect(function()
+			self:SetSidebarCollapsed(not self._sidebarCollapsed)
+		end)
 
-		-- Bottom-right Resize Handle
+		-- Right Bento Page Host
+		local pageHost = Creator.New("Frame", {
+			Name = "PageHost",
+			Position = UDim2.fromOffset(sidebarWidth + 1, 0),
+			Size = UDim2.new(1, -(sidebarWidth + 1), 1, 0),
+			BackgroundTransparency = 1,
+			ClipsDescendants = true,
+			ZIndex = 4,
+			Parent = body,
+		})
+		self._pageHost = pageHost
+
+		-- Window Dragging (Mouse + Touch)
+		local dragging = false
+		local dragStart = Vector2.zero
+		local startPos = main.Position
+
+		topbar.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				dragging = true
+				dragStart = Vector2.new(input.Position.X, input.Position.Y)
+				startPos = main.Position
+			end
+		end)
+
+		-- Bottom-Right Resize Handle
 		local resizing = false
 		local resizeStart = Vector2.zero
-		local resizeStartSheetW = sheetBaseSize.X.Offset
-		local resizeStartH = sheetBaseSize.Y.Offset
+		local resizeStartSize = baseSize
 
 		if resizable then
 			local resizeHandle = Creator.New("TextButton", {
 				Name = "ResizeHandle",
 				AnchorPoint = Vector2.new(1, 1),
-				Position = UDim2.new(1, -6, 1, -6),
-				Size = UDim2.fromOffset(18, 18),
+				Position = UDim2.new(1, -4, 1, -4),
+				Size = UDim2.fromOffset(16, 16),
 				BackgroundTransparency = 1,
 				Text = "",
 				ZIndex = 20,
-				Parent = sheetClip,
+				Parent = clipRoot,
 			})
-			local resizeIco = Icons.Create("resize", 12, ThemeManager.Get("TextMuted"), 21)
+			local resizeIco = Icons.Create("resize", 11, ThemeManager.Get("TextMuted"), 21)
 			resizeIco.AnchorPoint = Vector2.new(0.5, 0.5)
 			resizeIco.Position = UDim2.fromScale(0.5, 0.5)
 			resizeIco.Parent = resizeHandle
@@ -3840,8 +3907,7 @@ __VESPER_MODULES["Components/Window"] = function()
 				if not self._minimized and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
 					resizing = true
 					resizeStart = Vector2.new(input.Position.X, input.Position.Y)
-					resizeStartSheetW = sheet.Size.X.Offset
-					resizeStartH = rootGroup.Size.Y.Offset
+					resizeStartSize = main.Size
 				end
 			end)
 		end
@@ -3852,7 +3918,7 @@ __VESPER_MODULES["Components/Window"] = function()
 			end
 			if dragging then
 				local delta = Vector2.new(input.Position.X, input.Position.Y) - dragStart
-				rootGroup.Position = UDim2.new(
+				main.Position = UDim2.new(
 					startPos.X.Scale,
 					startPos.X.Offset + delta.X,
 					startPos.Y.Scale,
@@ -3861,10 +3927,10 @@ __VESPER_MODULES["Components/Window"] = function()
 			elseif resizing then
 				local delta = Vector2.new(input.Position.X, input.Position.Y) - resizeStart
 				local scale = math.max(0.5, winScale.Scale)
-				local newSheetW = math.max(minSize.X, resizeStartSheetW + delta.X / scale)
-				local newH = math.max(minSize.Y, resizeStartH + delta.Y / scale)
-				sheet.Size = UDim2.new(0, newSheetW, 1, 0)
-				rootGroup.Size = UDim2.fromOffset(RAIL_WIDTH + RAIL_GAP + newSheetW, newH)
+				local newW = math.max(minSize.X, resizeStartSize.X.Offset + delta.X / scale)
+				local newH = math.max(minSize.Y, resizeStartSize.Y.Offset + delta.Y / scale)
+				main.Size = UDim2.fromOffset(newW, newH)
+				self._savedSize = main.Size
 			end
 		end))
 
@@ -3895,11 +3961,11 @@ __VESPER_MODULES["Components/Window"] = function()
 			end))
 		end
 
-		-- Mobile floating glass orb toggle
+		-- Mobile floating orb toggle
 		local showMobile = if options.ShowMobileToggle ~= nil then options.ShowMobileToggle else Services.HasTouch()
 		if showMobile then
 			self._mobileToggle = MobileToggle.Create(screenGui, maid, {
-				Icon = options.Icon or "spark",
+				Icon = options.Icon or "moon",
 				OnToggle = function()
 					self:Toggle()
 				end,
@@ -3913,8 +3979,28 @@ __VESPER_MODULES["Components/Window"] = function()
 		return self
 	end
 
+	function Window:SetSidebarCollapsed(collapsed: boolean)
+		self._sidebarCollapsed = collapsed == true
+		local targetW = if self._sidebarCollapsed then COLLAPSED_SIDEBAR_WIDTH else self._sidebarWidth
+
+		self._userTitleLabel.Visible = not self._sidebarCollapsed
+		self._userSubLabel.Visible = not self._sidebarCollapsed
+		for _, tab in ipairs(self._tabs) do
+			tab:_setCollapsed(self._sidebarCollapsed)
+		end
+
+		Animator.Tween(self._sidebar, { Size = UDim2.new(0, targetW, 1, 0) }, "Smooth")
+		Animator.Tween(self._sidebarDivider, { Position = UDim2.fromOffset(targetW, 0) }, "Smooth")
+		Animator.Tween(self._gripBtn, { Position = UDim2.new(0, targetW, 0.5, 0) }, "Smooth")
+		Animator.Tween(self._pageHost, {
+			Position = UDim2.fromOffset(targetW + 1, 0),
+			Size = UDim2.new(1, -(targetW + 1), 1, 0),
+		}, "Smooth")
+	end
+
 	function Window:AddTab(options: (Tab.TabOptions | string)?)
 		local tab = Tab.Create(self, options)
+		tab:_setCollapsed(self._sidebarCollapsed)
 		table.insert(self._tabs, tab)
 		if #self._tabs == 1 then
 			self:SelectTab(tab)
@@ -3924,7 +4010,7 @@ __VESPER_MODULES["Components/Window"] = function()
 
 	Window.CreateTab = Window.AddTab
 
-	-- Signature 1-line Liquid Glass Home Dashboard (inspired by Luna's Home Tab)
+	-- Signature 1-line Bento Home Dashboard
 	function Window:CreateHomeTab(options: {
 		Title: string?,
 		Icon: string?,
@@ -3946,26 +4032,15 @@ __VESPER_MODULES["Components/Window"] = function()
 		local displayName = if player then player.DisplayName else "Studio Developer"
 		local userHandle = if player then ("@" .. player.Name) else "@Studio"
 
-		-- Welcome Hero Banner
-		tab:AddParagraph({
+		local overviewSec = tab:AddSection({
 			Title = "Welcome back, " .. displayName,
-			Content = opts.Subtitle or (userHandle .. " · Everything is running smoothly on " .. self._workspaceName .. "."),
 			Icon = "spark",
-			Accent = true,
-			Badge = opts.Badge or "ONLINE",
-			FullWidth = true,
+			Column = "Left",
 		})
+		overviewSec:AddLabel(opts.Subtitle or (userHandle .. " · " .. self._workspaceName .. " active"))
 
-		-- Live Performance Bento Card (FPS + Ping)
 		if opts.ShowStats ~= false then
-			local statsCard = tab:AddParagraph({
-				Title = "Session Telemetry",
-				Content = "Measuring FPS & latency...",
-				Icon = "bolt",
-				FullWidth = false,
-				Column = "Left",
-			})
-
+			local statsLabel = overviewSec:AddLabel("Measuring FPS & ping...")
 			local frames = 0
 			local elapsed = 0
 			local statsService: any = nil
@@ -3991,18 +4066,40 @@ __VESPER_MODULES["Components/Window"] = function()
 						end
 					end
 
-					statsCard:SetContent(string.format("Framerate: %d FPS  ·  Ping: %s\nTheme: %s", fps, pingText, ThemeManager.CurrentName))
+					statsLabel:SetText(string.format("FPS: %d  ·  Ping: %s  ·  Theme: %s", fps, pingText, ThemeManager.CurrentName))
 				end
 			end))
 		end
 
-		-- Quick Glass Theme Switcher on Home Dashboard
+		if opts.DiscordInvite and opts.DiscordInvite ~= "" then
+			local invite = opts.DiscordInvite
+			overviewSec:AddButton({
+				Title = "Join Community",
+				Description = "Copy invite: " .. invite,
+				Variant = "Primary",
+				Icon = "globe",
+				Callback = function()
+					local copied = Services.SetClipboard(invite)
+					self:Notify({
+						Title = if copied then "Invite Copied" else "Community Link",
+						Content = if copied then ("Copied " .. invite .. " to clipboard.") else invite,
+						Type = "Success",
+						Duration = 3.5,
+					})
+				end,
+			})
+		end
+
 		if opts.ShowThemeSwitcher ~= false then
-			tab:AddDropdown({
-				Title = "Quick Theme",
+			local themeSec = tab:AddSection({
+				Title = "Appearance",
+				Icon = "palette",
+				Column = "Right",
+			})
+			themeSec:AddDropdown({
+				Title = "Color Theme",
 				Values = ThemeManager.GetThemeNames(),
 				Default = ThemeManager.CurrentName,
-				Column = "Right",
 				Callback = function(themeName)
 					if themeName then
 						ThemeManager.SetTheme(themeName, false)
@@ -4011,46 +4108,24 @@ __VESPER_MODULES["Components/Window"] = function()
 			})
 		end
 
-		-- Optional 1-click Discord / Community Invite Card
-		if opts.DiscordInvite and opts.DiscordInvite ~= "" then
-			local invite = opts.DiscordInvite
-			tab:AddButton({
-				Title = "Join Community",
-				Description = "Copy invite: " .. invite,
-				Variant = "Primary",
-				Icon = "globe",
-				Column = "Left",
-				Callback = function()
-					local copied = Services.SetClipboard(invite)
-					self:Notify({
-						Title = if copied then "Invite Copied" else "Community Link",
-						Content = if copied then ("Copied " .. invite .. " to your clipboard!") else invite,
-						Type = "Success",
-						Duration = 3.5,
-					})
-				end,
-			})
-		end
-
-		-- Optional Changelog Bento Card
 		if type(opts.Changelog) == "table" and #opts.Changelog > 0 then
-			tab:AddParagraph({
-				Title = "What's New",
-				Content = table.concat(opts.Changelog, "\n"),
-				Icon = "star",
-				FullWidth = false,
+			local logSec = tab:AddSection({
+				Title = "Changelog",
+				Icon = "changelog",
 				Column = "Right",
 			})
+			for _, line in ipairs(opts.Changelog) do
+				logSec:AddLabel(line)
+			end
 		end
 
-		-- Optional Credits Bento Card
 		if opts.Credits and opts.Credits ~= "" then
-			tab:AddParagraph({
+			local credSec = tab:AddSection({
 				Title = "Credits",
-				Content = opts.Credits,
 				Icon = "info",
-				FullWidth = true,
+				Column = "Left",
 			})
+			credSec:AddLabel(opts.Credits)
 		end
 
 		return tab
@@ -4066,18 +4141,15 @@ __VESPER_MODULES["Components/Window"] = function()
 			tab:_setActive(tab == targetTab)
 		end
 		self._activeTab = targetTab
-		self._activeTabLabel.Text = targetTab.Title
-		self._breadcrumbLabel.Text = self._workspaceName .. " / " .. targetTab.Title
 
-		-- Glide circular Accent orb smoothly behind the selected icon on the Floating Rail
 		task.defer(function()
 			if not targetTab._navBtn or not targetTab._navBtn.Parent then
 				return
 			end
-			local relY = targetTab._navBtn.AbsolutePosition.Y - self._railList.AbsolutePosition.Y
-			self._activeOrb.Visible = true
-			Animator.Tween(self._activeOrb, {
-				Position = UDim2.new(0.5, 0, 0, relY),
+			local relY = targetTab._navBtn.AbsolutePosition.Y - self._tabList.AbsolutePosition.Y
+			self._activeBar.Visible = true
+			Animator.Tween(self._activeBar, {
+				Position = UDim2.fromOffset(0, relY + 8),
 			}, "Silk")
 		end)
 	end
@@ -4120,30 +4192,24 @@ __VESPER_MODULES["Components/Window"] = function()
 		return ok, msg
 	end
 
-	function Window:SetTitle(newWorkspaceName: string)
-		self._workspaceName = newWorkspaceName
-		if self._activeTab then
-			self._breadcrumbLabel.Text = newWorkspaceName .. " / " .. self._activeTab.Title
-		end
+	function Window:SetTitle(newTitle: string)
+		self._workspaceName = newTitle
+		self._titleLabel.Text = newTitle
 	end
 
 	function Window:SetToggleKey(keyCode: Enum.KeyCode)
 		self._toggleKey = keyCode
 	end
 
-	-- Collapse-to-Rail mode: smoothly hides the glass sheet leaving ONLY the floating vertical icon rail!
 	function Window:SetMinimized(minimized: boolean)
 		self._minimized = minimized == true
 		if self._minimized then
-			Animator.Tween(self._sheetScale, { Scale = 0.92 }, "Exit", function()
-				if self._minimized and self._sheet then
-					self._sheet.Visible = false
-				end
-			end)
+			self._savedSize = self.Main.Size
+			self._body.Visible = false
+			Animator.Tween(self.Main, { Size = UDim2.fromOffset(math.min(420, self._savedSize.X.Offset), TOPBAR_HEIGHT) }, "Smooth")
 		else
-			self._sheet.Visible = true
-			self._sheetScale.Scale = 0.93
-			Animator.Tween(self._sheetScale, { Scale = 1 }, "Spring")
+			self._body.Visible = true
+			Animator.Tween(self.Main, { Size = self._savedSize }, "Smooth")
 		end
 	end
 
@@ -4151,10 +4217,10 @@ __VESPER_MODULES["Components/Window"] = function()
 		self._visible = visible == true
 		if self._visible then
 			self.Main.Visible = true
-			self._winScale.Scale = self._getResponsiveScale() * 0.92
+			self._winScale.Scale = self._getResponsiveScale() * 0.93
 			Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() }, "Spring")
 		else
-			Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() * 0.9 }, "Exit", function()
+			Animator.Tween(self._winScale, { Scale = self._getResponsiveScale() * 0.91 }, "Exit", function()
 				if not self._visible and self.Main then
 					self.Main.Visible = false
 				end
@@ -4813,6 +4879,75 @@ __VESPER_MODULES["Core/Icons"] = function()
 			makeBar(container, UDim2.fromOffset(len, stroke), UDim2.fromScale(0.5, 0.72), 0, color, z)
 			return container
 
+		elseif key == "calendar" or key == "events" then
+			-- Clean calendar box with header bar & two top rings
+			local r = UDim.new(0, 2)
+			makeRing(container, UDim2.fromOffset(math.floor(size * 0.78), math.floor(size * 0.72)), UDim2.fromScale(0.5, 0.56), stroke, color, z, r)
+			makeBar(container, UDim2.fromOffset(math.floor(size * 0.74), stroke), UDim2.fromScale(0.5, 0.40), 0, color, z)
+			makeBar(container, UDim2.fromOffset(stroke, math.floor(size * 0.22)), UDim2.fromScale(0.32, 0.20), 0, color, z)
+			makeBar(container, UDim2.fromOffset(stroke, math.floor(size * 0.22)), UDim2.fromScale(0.68, 0.20), 0, color, z)
+			return container
+
+		elseif key == "gift" then
+			-- Clean gift box with vertical ribbon & bow loops
+			local r = UDim.new(0, 2)
+			makeRing(container, UDim2.fromOffset(math.floor(size * 0.76), math.floor(size * 0.62)), UDim2.fromScale(0.5, 0.60), stroke, color, z, r)
+			makeBar(container, UDim2.fromOffset(stroke, math.floor(size * 0.62)), UDim2.fromScale(0.5, 0.60), 0, color, z)
+			makeBar(container, UDim2.fromOffset(math.floor(size * 0.80), stroke), UDim2.fromScale(0.5, 0.46), 0, color, z)
+			makeRing(container, UDim2.fromOffset(math.floor(size * 0.26), math.floor(size * 0.22)), UDim2.fromScale(0.38, 0.22), stroke, color, z)
+			makeRing(container, UDim2.fromOffset(math.floor(size * 0.26), math.floor(size * 0.22)), UDim2.fromScale(0.62, 0.22), stroke, color, z)
+			return container
+
+		elseif key == "snowflake" or key == "snow" then
+			-- Crisp 6-spoke snowflake star
+			local len = math.max(9, math.floor(size * 0.84))
+			local s = math.max(1.3, stroke * 0.9)
+			makeBar(container, UDim2.fromOffset(len, s), UDim2.fromScale(0.5, 0.5), 0, color, z)
+			makeBar(container, UDim2.fromOffset(len, s), UDim2.fromScale(0.5, 0.5), 60, color, z)
+			makeBar(container, UDim2.fromOffset(len, s), UDim2.fromScale(0.5, 0.5), -60, color, z)
+			return container
+
+		elseif key == "collapse" then
+			-- 4 inward corner chevrons (exact match to topbar collapse button in reference!)
+			local arm = math.max(3.5, math.floor(size * 0.28))
+			local s = math.max(1.3, stroke * 0.9)
+			makeBar(container, UDim2.fromOffset(arm, s), UDim2.fromScale(0.30, 0.36), 0, color, z)
+			makeBar(container, UDim2.fromOffset(s, arm), UDim2.fromScale(0.36, 0.30), 0, color, z)
+			makeBar(container, UDim2.fromOffset(arm, s), UDim2.fromScale(0.70, 0.36), 0, color, z)
+			makeBar(container, UDim2.fromOffset(s, arm), UDim2.fromScale(0.64, 0.30), 0, color, z)
+			makeBar(container, UDim2.fromOffset(arm, s), UDim2.fromScale(0.30, 0.64), 0, color, z)
+			makeBar(container, UDim2.fromOffset(s, arm), UDim2.fromScale(0.36, 0.70), 0, color, z)
+			makeBar(container, UDim2.fromOffset(arm, s), UDim2.fromScale(0.70, 0.64), 0, color, z)
+			makeBar(container, UDim2.fromOffset(s, arm), UDim2.fromScale(0.64, 0.70), 0, color, z)
+			return container
+
+		elseif key == "moon" or key == "crescent" then
+			-- Clean crescent moon ring + inner accent
+			makeRing(container, UDim2.fromOffset(math.floor(size * 0.80), math.floor(size * 0.80)), UDim2.fromScale(0.5, 0.5), math.max(2, stroke * 1.2), color, z)
+			makeBar(container, UDim2.fromOffset(math.floor(size * 0.26), math.floor(size * 0.26)), UDim2.fromScale(0.68, 0.34), 45, color, z + 1)
+			return container
+
+		elseif key == "changelog" or key == "file" or key == "doc" then
+			local r = UDim.new(0, 2)
+			makeRing(container, UDim2.fromOffset(math.floor(size * 0.68), math.floor(size * 0.82)), UDim2.fromScale(0.5, 0.5), stroke, color, z, r)
+			makeBar(container, UDim2.fromOffset(math.floor(size * 0.38), math.max(1.2, stroke * 0.8)), UDim2.fromScale(0.5, 0.36), 0, color, z)
+			makeBar(container, UDim2.fromOffset(math.floor(size * 0.38), math.max(1.2, stroke * 0.8)), UDim2.fromScale(0.5, 0.52), 0, color, z)
+			makeBar(container, UDim2.fromOffset(math.floor(size * 0.26), math.max(1.2, stroke * 0.8)), UDim2.fromScale(0.44, 0.68), 0, color, z)
+			return container
+
+		elseif key == "webhook" or key == "chat" or key == "message" then
+			local r = UDim.new(0, 3)
+			makeRing(container, UDim2.fromOffset(math.floor(size * 0.78), math.floor(size * 0.62)), UDim2.fromScale(0.5, 0.44), stroke, color, z, r)
+			makeBar(container, UDim2.fromOffset(math.floor(size * 0.24), stroke), UDim2.fromScale(0.32, 0.80), -35, color, z)
+			return container
+
+		elseif key == "map" or key == "teleport" then
+			local r = UDim.new(0, 2)
+			makeRing(container, UDim2.fromOffset(math.floor(size * 0.80), math.floor(size * 0.66)), UDim2.fromScale(0.5, 0.5), stroke, color, z, r)
+			makeBar(container, UDim2.fromOffset(stroke, math.floor(size * 0.62)), UDim2.fromScale(0.38, 0.5), 0, color, z)
+			makeBar(container, UDim2.fromOffset(stroke, math.floor(size * 0.62)), UDim2.fromScale(0.62, 0.5), 0, color, z)
+			return container
+
 		elseif key == "resize" then
 			makeBar(container, UDim2.fromOffset(math.floor(size * 0.68), 1.5), UDim2.fromScale(0.52, 0.52), -45, color, z)
 			makeBar(container, UDim2.fromOffset(math.floor(size * 0.38), 1.5), UDim2.fromScale(0.68, 0.68), -45, color, z)
@@ -5210,9 +5345,14 @@ __VESPER_MODULES["Core/Normalize"] = function()
 		return {
 			Title = Normalize.Title(o, "Vesper"),
 			SubTitle = Normalize.Description(o),
+			Invite = o.Invite or o.Link or "",
+			Version = o.Version or "",
+			UserTitle = o.UserTitle or o.Tier or "",
+			UserSubtitle = o.UserSubtitle or o.Plan or "",
 			Icon = o.Icon,
 			Size = o.Size,
 			MinSize = o.MinSize,
+			SidebarWidth = o.SidebarWidth,
 			Theme = o.Theme,
 			ToggleKey = toggleKey,
 			ShowSearch = o.ShowSearch,
@@ -5855,20 +5995,20 @@ __VESPER_MODULES["Systems/Dialog"] = function()
 			Position = UDim2.fromScale(0.5, 0.5),
 			Size = UDim2.new(0, 396, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 0.01,
 			ZIndex = 152,
 			Theme = {
-				BackgroundColor3 = "SurfaceElevated",
-				BackgroundTransparency = "CardAlpha",
+				BackgroundColor3 = "Section",
 			},
 			Parent = overlay,
 		}, {
-			Creator.Corner(20),
-			Creator.GlassRim(1.3),
-			Creator.Padding(22, 24, 22, 24),
+			Creator.Corner(12),
+			Creator.Stroke("StrokeStrong", 1, 0.1),
+			Creator.Padding(20, 22, 20, 22),
 			Creator.List(14),
 		})
 
-		Creator.AmbientShadow(modal, 20)
+		Creator.AmbientShadow(modal, 12)
 
 		local modalScale = Creator.New("UIScale", {
 			Scale = 0.9,
@@ -6030,8 +6170,8 @@ __VESPER_MODULES["Systems/Dialog"] = function()
 				},
 				Parent = actions,
 			}, {
-				Creator.PillCorner(),
-				Creator.Padding(0, 18, 0, 18),
+				Creator.Corner(8),
+				Creator.Padding(0, 16, 0, 16),
 			})
 
 			if strokeToken then
@@ -6119,19 +6259,19 @@ __VESPER_MODULES["Systems/KeySystem"] = function()
 			Name = "SplashGlass",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(316, 138),
+			Size = UDim2.fromOffset(316, 134),
+			BackgroundTransparency = 0.02,
 			ZIndex = 5,
 			Theme = {
-				BackgroundColor3 = "Glass",
-				BackgroundTransparency = "RailAlpha",
+				BackgroundColor3 = "Canvas",
 			},
 			Parent = gui,
 		}, {
-			Creator.Corner(22),
-			Creator.GlassRim(1.3),
+			Creator.Corner(12),
+			Creator.Stroke("StrokeStrong", 1, 0.1),
 			Creator.Padding(20, 22, 18, 22),
 		})
-		Creator.AmbientShadow(card, 22)
+		Creator.AmbientShadow(card, 12)
 
 		local scale = Creator.New("UIScale", {
 			Scale = 0.88,
@@ -6276,19 +6416,19 @@ __VESPER_MODULES["Systems/KeySystem"] = function()
 			Position = UDim2.fromScale(0.5, 0.5),
 			Size = UDim2.new(0, 404, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 0.02,
 			ZIndex = 5,
 			Theme = {
-				BackgroundColor3 = "Glass",
-				BackgroundTransparency = "RailAlpha",
+				BackgroundColor3 = "Canvas",
 			},
 			Parent = backdrop,
 		}, {
-			Creator.Corner(22),
-			Creator.GlassRim(1.35),
-			Creator.Padding(24, 26, 24, 26),
+			Creator.Corner(12),
+			Creator.Stroke("StrokeStrong", 1, 0.1),
+			Creator.Padding(22, 24, 22, 24),
 			Creator.List(14),
 		})
-		Creator.AmbientShadow(card, 22)
+		Creator.AmbientShadow(card, 12)
 
 		local cardScale = Creator.New("UIScale", {
 			Scale = 0.9,
@@ -6443,13 +6583,13 @@ __VESPER_MODULES["Systems/KeySystem"] = function()
 				TextSize = 12,
 				ZIndex = 7,
 				Theme = {
-					BackgroundColor3 = "Surface",
+					BackgroundColor3 = "Section",
 					TextColor3 = "Text",
 				},
 				Parent = btnRow,
 			}, {
-				Creator.PillCorner(),
-				Creator.Stroke("Stroke", 1, 0.15),
+				Creator.Corner(8),
+				Creator.Stroke("Stroke", 1, 0.1),
 			})
 			getKeyBtn.MouseEnter:Connect(function()
 				Animator.Tween(getKeyBtn, { BackgroundColor3 = ThemeManager.Get("SurfaceHover") }, "Snappy")
@@ -6481,7 +6621,7 @@ __VESPER_MODULES["Systems/KeySystem"] = function()
 			},
 			Parent = btnRow,
 		}, {
-			Creator.PillCorner(),
+			Creator.Corner(8),
 		})
 
 		verifyBtn.MouseEnter:Connect(function()
@@ -6606,20 +6746,20 @@ __VESPER_MODULES["Systems/MobileToggle"] = function()
 			Name = "VesperMobileToggle",
 			AnchorPoint = Vector2.new(0, 0),
 			Position = options.Position or UDim2.new(0, 22, 1, -74),
-			Size = UDim2.fromOffset(50, 50),
+			Size = UDim2.fromOffset(48, 48),
+			BackgroundTransparency = 0.04,
 			Text = "",
 			ZIndex = 130,
 			Theme = {
-				BackgroundColor3 = "Rail",
-				BackgroundTransparency = "RailAlpha",
+				BackgroundColor3 = "Section",
 			},
 			Parent = screenGui,
 		}, {
 			Creator.PillCorner(),
-			Creator.GlassRim(1.3),
+			Creator.Stroke("StrokeStrong", 1.2, 0.1),
 		})
 
-		Creator.AmbientShadow(btn, 25, true)
+		Creator.AmbientShadow(btn, 24, true)
 
 		local orbScale = Creator.New("UIScale", {
 			Scale = 1,
@@ -6789,16 +6929,16 @@ __VESPER_MODULES["Systems/Notification"] = function()
 			Position = UDim2.fromOffset(32, 0),
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 0.02,
 			ClipsDescendants = true,
 			ZIndex = 121,
 			Theme = {
-				BackgroundColor3 = "SurfaceElevated",
-				BackgroundTransparency = "RailAlpha",
+				BackgroundColor3 = "Section",
 			},
 			Parent = wrapper,
 		}, {
-			Creator.Corner(15),
-			Creator.GlassRim(1.2),
+			Creator.Corner(10),
+			Creator.Stroke("StrokeStrong", 1, 0.1),
 		})
 
 		local cardScale = Creator.New("UIScale", {
@@ -7107,8 +7247,8 @@ end
 -- === Module: Themes/ThemeManager ===
 __VESPER_MODULES["Themes/ThemeManager"] = function()
 	-- VesperUI :: Themes/ThemeManager.lua
-	-- Liquid Glass palette system headed by Liquid Alabaster (Translucent Pearl White + Royal Cobalt)
-	-- plus 5 curated frosted light & dark glass themes with live smooth tweening.
+	-- Crisp, high-contrast Deep Midnight Slate palette (default, matching reference)
+	-- plus 5 curated companion themes with live smooth tweening.
 
 	local Animator = __vesper_require("Core/Animator")
 	local Signal = __vesper_require("Core/Signal")
@@ -7116,15 +7256,17 @@ __VESPER_MODULES["Themes/ThemeManager"] = function()
 	local ThemeManager = {}
 
 	type ThemePalette = {
-		Glass: Color3,            -- Translucent outer frameless sheet
-		Rail: Color3,             -- Detached left floating icon rail
-		Surface: Color3,          -- Elevated Bento card surface
-		SurfaceHover: Color3,     -- Hovered Bento card surface
-		SurfaceElevated: Color3,  -- Popovers, dialogs, toast pills
-		Input: Color3,            -- Input fields, slider tracks, pills
-		Stroke: Color3,           -- Subtle card hairline border
-		StrokeStrong: Color3,     -- Specular outer glass rim / active borders
-		Divider: Color3,          -- Soft interior hairline separator
+		Canvas: Color3,           -- Main window & sidebar background (#0E141B)
+		Topbar: Color3,           -- Topbar surface
+		Sidebar: Color3,          -- Left sidebar surface
+		Section: Color3,          -- Outer 2-col Bento Section card
+		Surface: Color3,          -- Inner component row surface
+		SurfaceHover: Color3,     -- Hovered row surface
+		SurfaceElevated: Color3,  -- Popovers, dialogs, toasts, active tab pill
+		Input: Color3,            -- Text inputs, slider tracks, toggle OFF track
+		Stroke: Color3,           -- Hairline border for sections & rows
+		StrokeStrong: Color3,     -- Outer window frame & focused borders
+		Divider: Color3,          -- Topbar & sidebar 1px dividers
 
 		Text: Color3,
 		TextSecondary: Color3,
@@ -7142,220 +7284,218 @@ __VESPER_MODULES["Themes/ThemeManager"] = function()
 
 		Shadow: Color3,
 		Backdrop: Color3,
-		GlassAlpha: number,
-		RailAlpha: number,
-		CardAlpha: number,
+		WindowAlpha: number,
 		IsLight: boolean,
 	}
 
 	ThemeManager.Themes = {
-		-- Signature Default: Concept 4 Liquid Alabaster (Bright luminous pearl frost + Royal Cobalt)
-		Alabaster = {
-			Glass = Color3.fromRGB(241, 245, 251),
-			Rail = Color3.fromRGB(248, 250, 254),
-			Surface = Color3.fromRGB(255, 255, 255),
-			SurfaceHover = Color3.fromRGB(249, 251, 255),
-			SurfaceElevated = Color3.fromRGB(255, 255, 255),
-			Input = Color3.fromRGB(241, 245, 251),
-			Stroke = Color3.fromRGB(216, 225, 238),
-			StrokeStrong = Color3.fromRGB(255, 255, 255),
-			Divider = Color3.fromRGB(205, 215, 230),
+		-- Signature Default: Deep Midnight Slate + Arctic Sky Blue (matches reference screenshot)
+		Midnight = {
+			Canvas = Color3.fromRGB(14, 20, 27),
+			Topbar = Color3.fromRGB(14, 20, 27),
+			Sidebar = Color3.fromRGB(14, 20, 27),
+			Section = Color3.fromRGB(17, 24, 33),
+			Surface = Color3.fromRGB(15, 22, 30),
+			SurfaceHover = Color3.fromRGB(21, 30, 41),
+			SurfaceElevated = Color3.fromRGB(22, 32, 44),
+			Input = Color3.fromRGB(11, 16, 22),
+			Stroke = Color3.fromRGB(32, 44, 58),
+			StrokeStrong = Color3.fromRGB(45, 61, 80),
+			Divider = Color3.fromRGB(27, 37, 49),
 
-			Text = Color3.fromRGB(15, 23, 42),
-			TextSecondary = Color3.fromRGB(71, 85, 105),
-			TextMuted = Color3.fromRGB(100, 116, 139),
-			TextOnAccent = Color3.fromRGB(255, 255, 255),
+			Text = Color3.fromRGB(241, 245, 249),
+			TextSecondary = Color3.fromRGB(156, 171, 189),
+			TextMuted = Color3.fromRGB(104, 121, 141),
+			TextOnAccent = Color3.fromRGB(8, 15, 24),
 
-			Accent = Color3.fromRGB(37, 99, 235),
-			AccentHover = Color3.fromRGB(29, 78, 216),
-			AccentSoft = Color3.fromRGB(238, 244, 255),
-
-			Success = Color3.fromRGB(22, 163, 74),
-			Warning = Color3.fromRGB(217, 119, 6),
-			Danger = Color3.fromRGB(220, 38, 38),
-			Info = Color3.fromRGB(37, 99, 235),
-
-			Shadow = Color3.fromRGB(15, 23, 42),
-			Backdrop = Color3.fromRGB(15, 23, 42),
-			GlassAlpha = 0.06,
-			RailAlpha = 0.04,
-			CardAlpha = 0.0,
-			IsLight = true,
-		},
-
-		-- Cool Arctic Ice-Glass
-		Glacier = {
-			Glass = Color3.fromRGB(234, 244, 252),
-			Rail = Color3.fromRGB(242, 249, 255),
-			Surface = Color3.fromRGB(252, 254, 255),
-			SurfaceHover = Color3.fromRGB(244, 250, 255),
-			SurfaceElevated = Color3.fromRGB(255, 255, 255),
-			Input = Color3.fromRGB(232, 244, 252),
-			Stroke = Color3.fromRGB(203, 224, 240),
-			StrokeStrong = Color3.fromRGB(255, 255, 255),
-			Divider = Color3.fromRGB(214, 232, 245),
-
-			Text = Color3.fromRGB(12, 27, 42),
-			TextSecondary = Color3.fromRGB(64, 92, 118),
-			TextMuted = Color3.fromRGB(110, 138, 162),
-			TextOnAccent = Color3.fromRGB(255, 255, 255),
-
-			Accent = Color3.fromRGB(2, 132, 199),
-			AccentHover = Color3.fromRGB(3, 105, 161),
-			AccentSoft = Color3.fromRGB(224, 242, 254),
-
-			Success = Color3.fromRGB(13, 148, 136),
-			Warning = Color3.fromRGB(217, 119, 6),
-			Danger = Color3.fromRGB(225, 29, 72),
-			Info = Color3.fromRGB(2, 132, 199),
-
-			Shadow = Color3.fromRGB(12, 34, 56),
-			Backdrop = Color3.fromRGB(12, 24, 38),
-			GlassAlpha = 0.06,
-			RailAlpha = 0.04,
-			CardAlpha = 0.0,
-			IsLight = true,
-		},
-
-		-- Warm Sunlit Porcelain + Signal Terracotta
-		Porcelain = {
-			Glass = Color3.fromRGB(248, 244, 239),
-			Rail = Color3.fromRGB(253, 250, 246),
-			Surface = Color3.fromRGB(255, 254, 252),
-			SurfaceHover = Color3.fromRGB(252, 247, 242),
-			SurfaceElevated = Color3.fromRGB(255, 255, 255),
-			Input = Color3.fromRGB(244, 239, 232),
-			Stroke = Color3.fromRGB(232, 223, 212),
-			StrokeStrong = Color3.fromRGB(255, 253, 250),
-			Divider = Color3.fromRGB(236, 228, 218),
-
-			Text = Color3.fromRGB(28, 25, 23),
-			TextSecondary = Color3.fromRGB(87, 83, 78),
-			TextMuted = Color3.fromRGB(140, 132, 124),
-			TextOnAccent = Color3.fromRGB(255, 255, 255),
-
-			Accent = Color3.fromRGB(234, 88, 12),
-			AccentHover = Color3.fromRGB(194, 65, 12),
-			AccentSoft = Color3.fromRGB(255, 237, 213),
-
-			Success = Color3.fromRGB(22, 163, 74),
-			Warning = Color3.fromRGB(217, 119, 6),
-			Danger = Color3.fromRGB(220, 38, 38),
-			Info = Color3.fromRGB(37, 99, 235),
-
-			Shadow = Color3.fromRGB(41, 31, 22),
-			Backdrop = Color3.fromRGB(28, 22, 18),
-			GlassAlpha = 0.06,
-			RailAlpha = 0.04,
-			CardAlpha = 0.0,
-			IsLight = true,
-		},
-
-		-- Frosted Dark Graphite + Ice Platinum (VisionOS Dark Glass)
-		Graphite = {
-			Glass = Color3.fromRGB(18, 22, 30),
-			Rail = Color3.fromRGB(22, 27, 37),
-			Surface = Color3.fromRGB(27, 33, 45),
-			SurfaceHover = Color3.fromRGB(34, 41, 56),
-			SurfaceElevated = Color3.fromRGB(31, 38, 52),
-			Input = Color3.fromRGB(16, 20, 28),
-			Stroke = Color3.fromRGB(52, 62, 82),
-			StrokeStrong = Color3.fromRGB(86, 100, 126),
-			Divider = Color3.fromRGB(42, 50, 66),
-
-			Text = Color3.fromRGB(244, 247, 252),
-			TextSecondary = Color3.fromRGB(172, 184, 204),
-			TextMuted = Color3.fromRGB(116, 128, 150),
-			TextOnAccent = Color3.fromRGB(9, 17, 28),
-
-			Accent = Color3.fromRGB(125, 211, 252),
-			AccentHover = Color3.fromRGB(162, 224, 254),
-			AccentSoft = Color3.fromRGB(24, 48, 66),
+			Accent = Color3.fromRGB(56, 189, 248),
+			AccentHover = Color3.fromRGB(96, 207, 252),
+			AccentSoft = Color3.fromRGB(23, 36, 51),
 
 			Success = Color3.fromRGB(52, 211, 153),
 			Warning = Color3.fromRGB(251, 191, 36),
 			Danger = Color3.fromRGB(248, 113, 113),
-			Info = Color3.fromRGB(125, 211, 252),
+			Info = Color3.fromRGB(56, 189, 248),
 
 			Shadow = Color3.fromRGB(0, 0, 0),
-			Backdrop = Color3.fromRGB(4, 6, 10),
-			GlassAlpha = 0.07,
-			RailAlpha = 0.05,
-			CardAlpha = 0.0,
+			Backdrop = Color3.fromRGB(4, 7, 11),
+			WindowAlpha = 0.02,
 			IsLight = false,
 		},
 
-		-- Quiet Luxury Obsidian Silk + Champagne Gold
+		-- Deep Obsidian + Luminous Indigo
 		Obsidian = {
-			Glass = Color3.fromRGB(14, 14, 17),
-			Rail = Color3.fromRGB(18, 18, 22),
-			Surface = Color3.fromRGB(24, 23, 27),
-			SurfaceHover = Color3.fromRGB(32, 30, 35),
-			SurfaceElevated = Color3.fromRGB(28, 27, 31),
-			Input = Color3.fromRGB(14, 14, 16),
-			Stroke = Color3.fromRGB(54, 49, 44),
-			StrokeStrong = Color3.fromRGB(110, 96, 70),
-			Divider = Color3.fromRGB(40, 37, 34),
+			Canvas = Color3.fromRGB(13, 14, 20),
+			Topbar = Color3.fromRGB(13, 14, 20),
+			Sidebar = Color3.fromRGB(13, 14, 20),
+			Section = Color3.fromRGB(18, 20, 28),
+			Surface = Color3.fromRGB(16, 18, 26),
+			SurfaceHover = Color3.fromRGB(24, 27, 38),
+			SurfaceElevated = Color3.fromRGB(25, 28, 40),
+			Input = Color3.fromRGB(11, 12, 18),
+			Stroke = Color3.fromRGB(37, 41, 56),
+			StrokeStrong = Color3.fromRGB(54, 60, 82),
+			Divider = Color3.fromRGB(30, 34, 47),
 
-			Text = Color3.fromRGB(248, 245, 238),
-			TextSecondary = Color3.fromRGB(186, 178, 165),
-			TextMuted = Color3.fromRGB(126, 119, 109),
-			TextOnAccent = Color3.fromRGB(20, 16, 10),
-
-			Accent = Color3.fromRGB(217, 184, 114),
-			AccentHover = Color3.fromRGB(232, 204, 142),
-			AccentSoft = Color3.fromRGB(48, 40, 26),
-
-			Success = Color3.fromRGB(74, 222, 128),
-			Warning = Color3.fromRGB(234, 179, 8),
-			Danger = Color3.fromRGB(248, 113, 113),
-			Info = Color3.fromRGB(217, 184, 114),
-
-			Shadow = Color3.fromRGB(0, 0, 0),
-			Backdrop = Color3.fromRGB(4, 4, 6),
-			GlassAlpha = 0.06,
-			RailAlpha = 0.04,
-			CardAlpha = 0.0,
-			IsLight = false,
-		},
-
-		-- Swiss Noir + Signal Vermilion
-		Noir = {
-			Glass = Color3.fromRGB(18, 18, 20),
-			Rail = Color3.fromRGB(22, 22, 25),
-			Surface = Color3.fromRGB(26, 26, 30),
-			SurfaceHover = Color3.fromRGB(34, 34, 39),
-			SurfaceElevated = Color3.fromRGB(30, 30, 35),
-			Input = Color3.fromRGB(15, 15, 17),
-			Stroke = Color3.fromRGB(50, 50, 56),
-			StrokeStrong = Color3.fromRGB(82, 82, 92),
-			Divider = Color3.fromRGB(40, 40, 45),
-
-			Text = Color3.fromRGB(244, 243, 238),
-			TextSecondary = Color3.fromRGB(172, 170, 166),
-			TextMuted = Color3.fromRGB(115, 114, 112),
+			Text = Color3.fromRGB(244, 245, 250),
+			TextSecondary = Color3.fromRGB(164, 170, 190),
+			TextMuted = Color3.fromRGB(108, 115, 138),
 			TextOnAccent = Color3.fromRGB(255, 255, 255),
 
-			Accent = Color3.fromRGB(255, 77, 45),
-			AccentHover = Color3.fromRGB(255, 104, 76),
-			AccentSoft = Color3.fromRGB(62, 24, 18),
+			Accent = Color3.fromRGB(129, 140, 248),
+			AccentHover = Color3.fromRGB(154, 163, 252),
+			AccentSoft = Color3.fromRGB(29, 31, 56),
 
 			Success = Color3.fromRGB(52, 211, 153),
 			Warning = Color3.fromRGB(251, 191, 36),
-			Danger = Color3.fromRGB(255, 77, 45),
+			Danger = Color3.fromRGB(248, 113, 113),
+			Info = Color3.fromRGB(129, 140, 248),
+
+			Shadow = Color3.fromRGB(0, 0, 0),
+			Backdrop = Color3.fromRGB(4, 5, 8),
+			WindowAlpha = 0.02,
+			IsLight = false,
+		},
+
+		-- Carbon Pine + Silk Emerald
+		Emerald = {
+			Canvas = Color3.fromRGB(11, 17, 15),
+			Topbar = Color3.fromRGB(11, 17, 15),
+			Sidebar = Color3.fromRGB(11, 17, 15),
+			Section = Color3.fromRGB(15, 23, 20),
+			Surface = Color3.fromRGB(13, 20, 17),
+			SurfaceHover = Color3.fromRGB(20, 31, 27),
+			SurfaceElevated = Color3.fromRGB(21, 33, 28),
+			Input = Color3.fromRGB(9, 14, 12),
+			Stroke = Color3.fromRGB(30, 47, 40),
+			StrokeStrong = Color3.fromRGB(44, 68, 58),
+			Divider = Color3.fromRGB(24, 38, 32),
+
+			Text = Color3.fromRGB(240, 249, 245),
+			TextSecondary = Color3.fromRGB(154, 182, 169),
+			TextMuted = Color3.fromRGB(98, 126, 113),
+			TextOnAccent = Color3.fromRGB(6, 20, 14),
+
+			Accent = Color3.fromRGB(16, 185, 129),
+			AccentHover = Color3.fromRGB(52, 211, 153),
+			AccentSoft = Color3.fromRGB(18, 44, 35),
+
+			Success = Color3.fromRGB(52, 211, 153),
+			Warning = Color3.fromRGB(251, 191, 36),
+			Danger = Color3.fromRGB(248, 113, 113),
+			Info = Color3.fromRGB(56, 189, 248),
+
+			Shadow = Color3.fromRGB(0, 0, 0),
+			Backdrop = Color3.fromRGB(4, 8, 6),
+			WindowAlpha = 0.02,
+			IsLight = false,
+		},
+
+		-- Warm Noir + Soft Rose
+		Rosewood = {
+			Canvas = Color3.fromRGB(18, 13, 16),
+			Topbar = Color3.fromRGB(18, 13, 16),
+			Sidebar = Color3.fromRGB(18, 13, 16),
+			Section = Color3.fromRGB(25, 18, 22),
+			Surface = Color3.fromRGB(22, 16, 20),
+			SurfaceHover = Color3.fromRGB(33, 24, 30),
+			SurfaceElevated = Color3.fromRGB(34, 24, 30),
+			Input = Color3.fromRGB(14, 10, 13),
+			Stroke = Color3.fromRGB(52, 36, 46),
+			StrokeStrong = Color3.fromRGB(74, 52, 66),
+			Divider = Color3.fromRGB(41, 29, 36),
+
+			Text = Color3.fromRGB(252, 243, 247),
+			TextSecondary = Color3.fromRGB(194, 165, 178),
+			TextMuted = Color3.fromRGB(134, 107, 120),
+			TextOnAccent = Color3.fromRGB(255, 255, 255),
+
+			Accent = Color3.fromRGB(244, 63, 94),
+			AccentHover = Color3.fromRGB(251, 113, 133),
+			AccentSoft = Color3.fromRGB(54, 22, 33),
+
+			Success = Color3.fromRGB(52, 211, 153),
+			Warning = Color3.fromRGB(251, 191, 36),
+			Danger = Color3.fromRGB(244, 63, 94),
 			Info = Color3.fromRGB(147, 197, 253),
 
 			Shadow = Color3.fromRGB(0, 0, 0),
-			Backdrop = Color3.fromRGB(5, 5, 6),
-			GlassAlpha = 0.06,
-			RailAlpha = 0.04,
-			CardAlpha = 0.0,
+			Backdrop = Color3.fromRGB(8, 4, 6),
+			WindowAlpha = 0.02,
 			IsLight = false,
+		},
+
+		-- Dark Graphite + Champagne Gold
+		Amber = {
+			Canvas = Color3.fromRGB(16, 15, 13),
+			Topbar = Color3.fromRGB(16, 15, 13),
+			Sidebar = Color3.fromRGB(16, 15, 13),
+			Section = Color3.fromRGB(23, 21, 18),
+			Surface = Color3.fromRGB(20, 18, 15),
+			SurfaceHover = Color3.fromRGB(31, 28, 23),
+			SurfaceElevated = Color3.fromRGB(32, 29, 24),
+			Input = Color3.fromRGB(13, 12, 10),
+			Stroke = Color3.fromRGB(49, 44, 36),
+			StrokeStrong = Color3.fromRGB(72, 64, 52),
+			Divider = Color3.fromRGB(39, 35, 29),
+
+			Text = Color3.fromRGB(250, 247, 240),
+			TextSecondary = Color3.fromRGB(189, 179, 162),
+			TextMuted = Color3.fromRGB(130, 120, 104),
+			TextOnAccent = Color3.fromRGB(20, 15, 6),
+
+			Accent = Color3.fromRGB(245, 158, 11),
+			AccentHover = Color3.fromRGB(251, 191, 36),
+			AccentSoft = Color3.fromRGB(52, 39, 16),
+
+			Success = Color3.fromRGB(52, 211, 153),
+			Warning = Color3.fromRGB(245, 158, 11),
+			Danger = Color3.fromRGB(248, 113, 113),
+			Info = Color3.fromRGB(96, 165, 250),
+
+			Shadow = Color3.fromRGB(0, 0, 0),
+			Backdrop = Color3.fromRGB(7, 6, 4),
+			WindowAlpha = 0.02,
+			IsLight = false,
+		},
+
+		-- Crisp Studio Light
+		Alabaster = {
+			Canvas = Color3.fromRGB(244, 247, 251),
+			Topbar = Color3.fromRGB(244, 247, 251),
+			Sidebar = Color3.fromRGB(244, 247, 251),
+			Section = Color3.fromRGB(252, 253, 255),
+			Surface = Color3.fromRGB(255, 255, 255),
+			SurfaceHover = Color3.fromRGB(243, 247, 253),
+			SurfaceElevated = Color3.fromRGB(235, 242, 252),
+			Input = Color3.fromRGB(234, 240, 248),
+			Stroke = Color3.fromRGB(214, 224, 236),
+			StrokeStrong = Color3.fromRGB(186, 200, 218),
+			Divider = Color3.fromRGB(220, 229, 240),
+
+			Text = Color3.fromRGB(15, 23, 42),
+			TextSecondary = Color3.fromRGB(71, 85, 105),
+			TextMuted = Color3.fromRGB(115, 130, 150),
+			TextOnAccent = Color3.fromRGB(255, 255, 255),
+
+			Accent = Color3.fromRGB(14, 165, 233),
+			AccentHover = Color3.fromRGB(2, 132, 199),
+			AccentSoft = Color3.fromRGB(224, 242, 254),
+
+			Success = Color3.fromRGB(16, 163, 115),
+			Warning = Color3.fromRGB(217, 138, 10),
+			Danger = Color3.fromRGB(220, 38, 38),
+			Info = Color3.fromRGB(14, 165, 233),
+
+			Shadow = Color3.fromRGB(15, 23, 42),
+			Backdrop = Color3.fromRGB(15, 23, 42),
+			WindowAlpha = 0.02,
+			IsLight = true,
 		},
 	}
 
-	ThemeManager.CurrentName = "Alabaster"
-	ThemeManager.Current = ThemeManager.Themes.Alabaster
+	ThemeManager.CurrentName = "Midnight"
+	ThemeManager.Current = ThemeManager.Themes.Midnight
 	ThemeManager.Changed = Signal.new()
 
 	local bindings: { [Instance]: { [string]: { token: string, transform: ((any, ThemePalette) -> any)? } } } =
@@ -7381,7 +7521,7 @@ __VESPER_MODULES["Themes/ThemeManager"] = function()
 	end
 
 	function ThemeManager.RegisterTheme(name: string, palette: { [string]: any })
-		local base = table.clone(ThemeManager.Themes.Alabaster)
+		local base = table.clone(ThemeManager.Themes.Midnight)
 		for k, v in pairs(palette) do
 			(base :: any)[k] = v
 		end
@@ -7489,12 +7629,12 @@ __VESPER_MODULES["Themes/ThemeManager"] = function()
 		local h, s, v = color:ToHSV()
 		if current.IsLight then
 			current.AccentHover = Color3.fromHSV(h, math.clamp(s * 1.05, 0, 1), math.clamp(v * 0.86, 0, 1))
-			current.AccentSoft = Color3.fromHSV(h, math.clamp(s * 0.14, 0, 1), 0.99)
+			current.AccentSoft = Color3.fromHSV(h, math.clamp(s * 0.16, 0, 1), 0.98)
 			current.TextOnAccent = if v > 0.78 and s < 0.45 then Color3.fromRGB(15, 23, 42) else Color3.fromRGB(255, 255, 255)
 		else
-			current.AccentHover = Color3.fromHSV(h, math.clamp(s * 0.90, 0, 1), math.clamp(v * 1.08, 0, 1))
-			current.AccentSoft = Color3.fromHSV(h, math.clamp(s * 0.55, 0, 1), 0.24)
-			current.TextOnAccent = if v > 0.72 then Color3.fromRGB(12, 16, 24) else Color3.fromRGB(255, 255, 255)
+			current.AccentHover = Color3.fromHSV(h, math.clamp(s * 0.88, 0, 1), math.clamp(v * 1.08, 0, 1))
+			current.AccentSoft = Color3.fromHSV(h, math.clamp(s * 0.55, 0, 1), 0.22)
+			current.TextOnAccent = if v > 0.72 then Color3.fromRGB(10, 16, 24) else Color3.fromRGB(255, 255, 255)
 		end
 		ThemeManager.SetTheme(ThemeManager.CurrentName, false)
 	end
@@ -7522,7 +7662,7 @@ __VESPER_MODULES["init"] = function()
 
 	local VesperUI = {
 		Name = "VesperUI",
-		Version = "2.1.0",
+		Version = "3.0.0",
 		Flags = {},
 		ActiveWindow = nil,
 		Themes = ThemeManager.Themes,
@@ -7675,7 +7815,7 @@ __VESPER_MODULES["init"] = function()
 		section:AddColorPicker({
 			Title = "Accent Color",
 			Default = ThemeManager.Get("Accent"),
-			Expanded = true,
+			Expanded = false,
 			Callback = function(color)
 				ThemeManager.SetAccent(color)
 			end,

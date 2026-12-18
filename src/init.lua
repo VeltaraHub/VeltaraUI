@@ -16,7 +16,7 @@ local Window = require(script.Components.Window)
 
 local VesperUI = {
 	Name = "VesperUI",
-	Version = "2.1.0",
+	Version = "3.0.0",
 	Flags = {},
 	ActiveWindow = nil,
 	Themes = ThemeManager.Themes,
@@ -169,7 +169,7 @@ function VesperUI:AttachThemeSection(tab: any)
 	section:AddColorPicker({
 		Title = "Accent Color",
 		Default = ThemeManager.Get("Accent"),
-		Expanded = true,
+		Expanded = false,
 		Callback = function(color)
 			ThemeManager.SetAccent(color)
 		end,

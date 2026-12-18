@@ -1,5 +1,5 @@
 -- VesperUI :: Components/Slider.lua
--- Liquid Glass Bento Slider card with soft accent-tinted editable value pill & elevated pure-white thumb.
+-- Crisp Midnight Slate slider row with editable value pill, inset thumb, and mouse+touch dragging.
 
 local Services = require(script.Parent.Parent.Core.Services)
 local Creator = require(script.Parent.Parent.Core.Creator)
@@ -61,24 +61,21 @@ function Slider.Create(ctx: any, options: SliderOptions)
 
 	local card = Creator.New("Frame", {
 		Name = "Slider_" .. titleText,
-		Size = UDim2.new(1, 0, 0, if hasDesc then 96 else 80),
+		Size = UDim2.new(1, 0, 0, if hasDesc then 74 else 60),
 		ZIndex = 6,
-		Theme = {
-			BackgroundColor3 = "Surface",
-			BackgroundTransparency = "CardAlpha",
-		},
+		Theme = { BackgroundColor3 = "Surface" },
 		Parent = parentContainer,
 	}, {
-		Creator.Corner(16),
-		Creator.Padding(15, 18, 15, 18),
+		Creator.Corner(8),
+		Creator.Padding(10, 14, 10, 14),
 	})
 
-	local stroke = Creator.Stroke("Stroke", 1, 0.25)
+	local stroke = Creator.Stroke("Stroke", 1, 0)
 	stroke.Parent = card
 
 	local topRow = Creator.New("Frame", {
 		Name = "TopRow",
-		Size = UDim2.new(1, 0, 0, 24),
+		Size = UDim2.new(1, 0, 0, 20),
 		BackgroundTransparency = 1,
 		ZIndex = 7,
 		Parent = card,
@@ -89,8 +86,8 @@ function Slider.Create(ctx: any, options: SliderOptions)
 		Size = UDim2.new(1, -76, 1, 0),
 		BackgroundTransparency = 1,
 		Text = titleText,
-		Font = Enum.Font.GothamBold,
-		TextSize = 14,
+		Font = Enum.Font.GothamMedium,
+		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 7,
@@ -98,33 +95,33 @@ function Slider.Create(ctx: any, options: SliderOptions)
 		Parent = topRow,
 	})
 
-	-- Soft accent-tinted editable pill badge (matches Concept 4 "75°" badge!)
 	local valuePill = Creator.New("TextBox", {
 		Name = "ValuePill",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, 0, 0.5, 0),
 		AutomaticSize = Enum.AutomaticSize.X,
-		Size = UDim2.fromOffset(44, 24),
+		Size = UDim2.fromOffset(38, 20),
 		Text = tostring(value) .. suffix,
 		Font = Enum.Font.GothamBold,
-		TextSize = 12,
+		TextSize = 11,
 		ClearTextOnFocus = false,
 		ZIndex = 8,
 		Theme = {
-			BackgroundColor3 = "AccentSoft",
+			BackgroundColor3 = "Input",
 			TextColor3 = "Accent",
 		},
 		Parent = topRow,
 	}, {
-		Creator.Corner(8),
-		Creator.Padding(0, 10, 0, 10),
+		Creator.Corner(5),
+		Creator.Stroke("Stroke", 1, 0),
+		Creator.Padding(0, 8, 0, 8),
 	})
 
 	if hasDesc then
 		Creator.New("TextLabel", {
 			Name = "Description",
-			Position = UDim2.fromOffset(0, 24),
-			Size = UDim2.new(1, -70, 0, 16),
+			Position = UDim2.fromOffset(0, 21),
+			Size = UDim2.new(1, -60, 0, 14),
 			BackgroundTransparency = 1,
 			Text = descText,
 			Font = Enum.Font.Gotham,
@@ -132,7 +129,7 @@ function Slider.Create(ctx: any, options: SliderOptions)
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			ZIndex = 7,
-			Theme = { TextColor3 = "TextSecondary" },
+			Theme = { TextColor3 = "TextMuted" },
 			Parent = card,
 		})
 	end
@@ -141,7 +138,7 @@ function Slider.Create(ctx: any, options: SliderOptions)
 		Name = "SliderHitArea",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 0, 1, 2),
-		Size = UDim2.new(1, 0, 0, 24),
+		Size = UDim2.new(1, 0, 0, 20),
 		BackgroundTransparency = 1,
 		Text = "",
 		ZIndex = 8,
@@ -151,13 +148,14 @@ function Slider.Create(ctx: any, options: SliderOptions)
 	local track = Creator.New("Frame", {
 		Name = "Track",
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 9, 0.5, 0),
-		Size = UDim2.new(1, -18, 0, 6),
+		Position = UDim2.new(0, 7, 0.5, 0),
+		Size = UDim2.new(1, -14, 0, 4),
 		ZIndex = 8,
-		Theme = { BackgroundColor3 = "Divider" },
+		Theme = { BackgroundColor3 = "Input" },
 		Parent = hitArea,
 	}, {
 		Creator.PillCorner(),
+		Creator.Stroke("Stroke", 1, 0.3),
 	})
 
 	local fill = Creator.New("Frame", {
@@ -170,18 +168,17 @@ function Slider.Create(ctx: any, options: SliderOptions)
 		Creator.PillCorner(),
 	})
 
-	-- Elevated crisp pure-white circular thumb (inset cleanly so it never overflows card edges)
 	local thumb = Creator.New("Frame", {
 		Name = "Thumb",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0, 0, 0.5, 0),
-		Size = UDim2.fromOffset(18, 18),
+		Size = UDim2.fromOffset(14, 14),
 		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 		ZIndex = 10,
 		Parent = track,
 	}, {
 		Creator.PillCorner(),
-		Creator.Stroke("Accent", 1.8, 0.35),
+		Creator.Stroke("Accent", 1.5, 0.25),
 	})
 
 	local thumbScale = Creator.New("UIScale", {
@@ -269,8 +266,8 @@ function Slider.Create(ctx: any, options: SliderOptions)
 	hitArea.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = true
-			Animator.Tween(thumbScale, { Scale = 1.18 }, "SpringTight")
-			Animator.Tween(stroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.4 }, "Snappy")
+			Animator.Tween(thumbScale, { Scale = 1.2 }, "SpringTight")
+			Animator.Tween(stroke, { Color = ThemeManager.Get("Accent") }, "Snappy")
 			updateFromX(input.Position.X)
 		end
 	end)
@@ -285,7 +282,7 @@ function Slider.Create(ctx: any, options: SliderOptions)
 		if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
 			dragging = false
 			Animator.Tween(thumbScale, { Scale = 1 }, "SpringTight")
-			Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke"), Transparency = 0.25 }, "Snappy")
+			Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke") }, "Snappy")
 		end
 	end)
 
@@ -297,13 +294,13 @@ function Slider.Create(ctx: any, options: SliderOptions)
 	card.MouseEnter:Connect(function()
 		Animator.Tween(card, { BackgroundColor3 = ThemeManager.Get("SurfaceHover") }, "Snappy")
 		if not dragging then
-			Animator.Tween(stroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.6 }, "Snappy")
+			Animator.Tween(stroke, { Color = ThemeManager.Get("StrokeStrong") }, "Snappy")
 		end
 	end)
 	card.MouseLeave:Connect(function()
 		Animator.Tween(card, { BackgroundColor3 = ThemeManager.Get("Surface") }, "Snappy")
 		if not dragging then
-			Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke"), Transparency = 0.25 }, "Snappy")
+			Animator.Tween(stroke, { Color = ThemeManager.Get("Stroke") }, "Snappy")
 		end
 	end)
 

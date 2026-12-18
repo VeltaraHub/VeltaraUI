@@ -1,216 +1,208 @@
 --[[
-    VesperUI v2.1 :: Quick-Start Showcase Demo
-    Demonstrates the effortless Luna-style API + Liquid Alabaster Bento Glass architecture:
-      - 1-line CreateHomeTab (live FPS/Ping, Discord invite copy, changelog, quick theme)
-      - Zero-code debounced auto-save ConfigurationSaving
-      - Forgiving syntax (both Create*/Add*, Name/Title, CurrentValue/Default, Range, Options)
-      - Detached Floating Icon Rail + Collapse-to-Rail mode + 2-column Bento Cards
-      - Crash-proof callbacks & global VesperUI:Notify()
+    VesperUI v3.0 :: Midnight Slate Bento Dashboard Showcase
+    Matches the sleek dark slate 2-column Bento Section Card layout with:
+      - 44px pipe-separated topbar (Logo + Title | Invite | Version + Search, Collapse, Close)
+      - Collapsible sidebar with Tier/Plan header, gliding sky-blue indicator, & dotted grip pill
+      - 2-Column Bento Section Cards with live status Labels, Toggles, Sliders, Dropdowns, ColorPickers
+      - Full Luna/Rayfield + Fluent/WindUI syntax compatibility & zero-code ConfigurationSaving
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local VesperUI = require(ReplicatedStorage:WaitForChild("VesperUI"))
 
 local Window = VesperUI:CreateWindow({
-	Name = "Workspace",
-	Icon = "spark",
-	Theme = "Alabaster", -- Alabaster | Glacier | Porcelain | Graphite | Obsidian | Noir
+	Name = "Vesper",
+	Invite = "discord.gg/vesper",
+	Version = "v3.0.0",
+	Tier = "Premium",
+	Plan = "Lifetime",
+	Icon = "moon",
+	Theme = "Midnight", -- Midnight | Obsidian | Emerald | Rosewood | Amber | Alabaster
 	Bind = Enum.KeyCode.RightControl,
 	ShowSearch = true,
 	ShowMobileToggle = true,
-
-	-- Animated Liquid Glass intro splash
-	LoadingEnabled = true,
-	LoadingTitle = "Vesper",
-	LoadingSubtitle = "Preparing liquid workspace...",
-
-	-- Zero-code auto-save & auto-load for all Flag controls!
 	ConfigurationSaving = {
 		Enabled = true,
 		FolderName = "VesperDemo_Configs",
 		FileName = "Default",
 	},
-
-	-- Uncomment to enable the built-in Liquid Glass Key System:
-	--[[
-	KeySystem = true,
-	KeySettings = {
-		Title = "Vesper Access",
-		Subtitle = "Verification required",
-		Note = "Demo key: VESPER-2026",
-		Key = { "VESPER-2026" },
-		KeyLink = "https://example.com/get-key",
-		SaveKey = true,
-		FileName = "VesperDemoKey",
-	},
-	]]
 })
 
 if not Window then
 	return
 end
 
--- =========================================================================
--- 1-Line Built-in Home Dashboard (Welcome + Live FPS/Ping + Discord + Theme)
--- =========================================================================
+-- Tab 1: Home / Changelog Dashboard (1-line builder)
 Window:CreateHomeTab({
-	Badge = "v2.1",
+	Title = "Changelog",
+	Icon = "changelog",
 	DiscordInvite = "discord.gg/vesper",
 	Changelog = {
-		"• Detached Floating Icon Rail + Collapse-to-Rail",
-		"• Adaptive 2-column Liquid Alabaster Bento cards",
-		"• Zero-code debounced auto-saving configs",
+		"• Redesigned Deep Midnight Slate aesthetic",
+		"• 2-Column Bento Section Cards + live Label status",
+		"• Dotted sidebar collapse grip + inline topbar search",
 	},
-	Credits = "Powered by VesperUI — Liquid Glass Interface Suite",
 })
 
--- =========================================================================
--- Controls Tab (Exact 2x2 Liquid Alabaster Bento Grid)
--- =========================================================================
-local Controls = Window:CreateTab({
-	Name = "Controls",
+-- Tab 2: Events (Exact 2-Column Bento Section Card Layout!)
+local Events = Window:CreateTab({
+	Name = "Events",
+	Icon = "calendar",
+})
+
+-- Left Card 1
+local AdventSec = Events:CreateSection({
+	Title = "Advent Calendar",
+	Icon = "calendar",
+	Column = "Left",
+})
+
+local adventStatus = AdventSec:CreateLabel("Auto claim is off")
+AdventSec:CreateToggle({
+	Name = "Auto Claim Advent Calendar",
+	Description = "Missed days and paid skips stay manual.",
+	CurrentValue = false,
+	Flag = "AutoClaimAdvent",
+	Callback = function(on)
+		adventStatus:SetText(if on then "Auto claim is active" else "Auto claim is off")
+		adventStatus:SetColor(if on then "Accent" else "TextMuted")
+	end,
+})
+
+-- Right Card 1
+local GiftSec = Events:CreateSection({
+	Title = "Gift Rod",
+	Icon = "gift",
+	Column = "Right",
+})
+
+local giftStatus = GiftSec:CreateLabel("Waiting for a nearby gift")
+GiftSec:CreateToggle({
+	Name = "Collect Nearby Gifts",
+	Description = "Only your own gifts, between minigames.",
+	CurrentValue = false,
+	Flag = "CollectGifts",
+	Callback = function(on)
+		giftStatus:SetText(if on then "Scanning nearby gifts..." else "Waiting for a nearby gift")
+	end,
+})
+
+-- Left Card 2
+local WinterSec = Events:CreateSection({
+	Title = "Winter Event",
+	Icon = "snowflake",
+	Column = "Left",
+})
+
+WinterSec:CreateLabel("Peppermints: 350")
+
+local presentStatus
+WinterSec:CreateToggle({
+	Name = "Open Bottomless Present",
+	CurrentValue = false,
+	Flag = "OpenPresent",
+	Callback = function(on)
+		if presentStatus then
+			presentStatus:SetText(if on then "Active" else "Off")
+		end
+	end,
+})
+presentStatus = WinterSec:CreateLabel("Off")
+
+local buffStatus
+WinterSec:CreateToggle({
+	Name = "Collect Free North Pole Buffs",
+	Description = "Auto-collects seasonal buffs when available.",
+	CurrentValue = false,
+	Flag = "NorthPoleBuffs",
+	Callback = function(on)
+		if buffStatus then
+			buffStatus:SetText(if on then "Active" else "Off")
+		end
+	end,
+})
+buffStatus = WinterSec:CreateLabel("Off")
+
+-- Right Card 2 (Sliders, Dropdowns, Buttons)
+local TuningSec = Events:CreateSection({
+	Title = "Automation Tuning",
 	Icon = "sliders",
+	Column = "Right",
 })
 
-Controls:CreateToggle({
-	Name = "Smooth Camera",
-	Description = "Fluid frame-interpolated camera damping",
-	CurrentValue = true,
-	Flag = "SmoothCamera",
-	Column = "Left",
-	Callback = function(value)
-		print("[Vesper] Smooth Camera:", value)
-	end,
-})
-
-Controls:CreateSlider({
-	Name = "Field of View",
-	Range = { 50, 120 },
-	Increment = 1,
-	Suffix = "°",
+TuningSec:CreateSlider({
+	Name = "Scan Radius",
+	Range = { 10, 200 },
+	Increment = 5,
+	Suffix = " studs",
 	CurrentValue = 75,
-	Flag = "CameraFOV",
-	Column = "Right",
-	Callback = function(value)
-		print("[Vesper] FOV:", value)
-	end,
+	Flag = "ScanRadius",
 })
 
-Controls:CreateDropdown({
-	Name = "Render Profile",
-	Options = { "Balanced", "Ultra Quality", "Low Latency", "Cinematic" },
-	CurrentOption = "Balanced",
-	Opened = true,
-	Flag = "RenderProfile",
-	Column = "Left",
-	Callback = function(option)
-		print("[Vesper] Render Profile:", option)
-	end,
+TuningSec:CreateDropdown({
+	Name = "Priority Mode",
+	Options = { "Nearest", "Highest Rarity", "Fastest Cooldown" },
+	CurrentOption = "Nearest",
+	Flag = "PriorityMode",
 })
 
-Controls:CreateColorPicker({
-	Name = "Accent Color",
-	Color = Color3.fromRGB(37, 99, 235),
-	Expanded = true,
-	Flag = "AccentColor",
-	Column = "Right",
-	Callback = function(color)
-		VesperUI:SetAccent(color)
-	end,
-})
-
-Controls:CreateDivider("Quick Input & Binds")
-
-Controls:CreateInput({
-	Name = "Session Tag",
-	PlaceholderText = "Enter label...",
-	CurrentValue = "Vesper",
-	Flag = "SessionTag",
-	Callback = function(text)
+TuningSec:CreateButton({
+	Name = "Run Check Now",
+	Description = "Trigger an immediate scan cycle",
+	Variant = "Primary",
+	Icon = "bolt",
+	Callback = function()
 		VesperUI:Notify({
-			Title = "Tag Saved",
-			Content = "Active session tag: " .. text,
-			Type = "Info",
+			Title = "Scan Complete",
+			Content = "All active event routines synced.",
+			Type = "Success",
 		})
 	end,
 })
 
-Controls:CreateBind({
-	Name = "Quick Sprint",
-	Description = "Hold key to boost speed",
-	CurrentBind = "LeftShift",
-	HoldToInteract = true,
-	Flag = "SprintBind",
-	Callback = function(active)
-		print("[Vesper] Sprint:", active)
-	end,
-})
-
--- =========================================================================
--- Visuals Tab
--- =========================================================================
+-- Tab 3: Visuals
 local Visuals = Window:CreateTab({
 	Name = "Visuals",
 	Icon = "eye",
 })
 
-Visuals:CreateDropdown({
-	Name = "Active Overlays",
-	Description = "Multi-select overlay widgets",
-	Options = { "FPS Counter", "Ping Graph", "Memory Readout", "Minimap", "Compass" },
-	CurrentOption = { "FPS Counter", "Ping Graph" },
-	MultipleOptions = true,
-	Flag = "ActiveOverlays",
+local EspSec = Visuals:CreateSection({
+	Title = "Overlay Studio",
+	Icon = "palette",
+	Column = "Left",
 })
 
-Visuals:CreateColorPicker({
-	Name = "Glow Overlay (Alpha)",
-	Color = Color3.fromRGB(37, 99, 235),
-	Transparency = 0.2,
-	AllowAlpha = true,
+EspSec:CreateColorPicker({
+	Name = "Highlight Accent",
+	Color = Color3.fromRGB(56, 189, 248),
 	Expanded = true,
-	Flag = "GlowOverlay",
-})
-
-Visuals:CreateButton({
-	Name = "Test Modal Dialog",
-	Description = "Preview centered Liquid Glass confirmation dialog",
-	Variant = "Primary",
-	Icon = "spark",
-	Callback = function()
-		VesperUI:Dialog({
-			Title = "Confirm Reset",
-			Content = "Reset your visual overrides back to Liquid Alabaster defaults?",
-			Icon = "warning",
-			Buttons = {
-				{ Title = "Cancel", Variant = "Secondary" },
-				{
-					Title = "Confirm",
-					Variant = "Primary",
-					Callback = function()
-						VesperUI:Notify({
-							Title = "Reset Complete",
-							Content = "Visual defaults restored.",
-							Type = "Success",
-						})
-					end,
-				},
-			},
-		})
+	Flag = "HighlightColor",
+	Callback = function(c)
+		VesperUI:SetAccent(c)
 	end,
 })
 
--- =========================================================================
--- Built-in Settings Tab (Theme Manager + Config Manager + Toggle Key + Unload)
--- =========================================================================
+local BindSec = Visuals:CreateSection({
+	Title = "Controls & Input",
+	Icon = "key",
+	Column = "Right",
+})
+
+BindSec:CreateInput({
+	Name = "Webhook URL",
+	PlaceholderText = "https://discord.com/api/webhooks/...",
+	Flag = "WebhookURL",
+})
+
+BindSec:CreateBind({
+	Name = "Quick Pause",
+	Description = "Toggle active routines with a key",
+	CurrentBind = "F",
+	Flag = "QuickPauseBind",
+})
+
+-- Tab 4: Configs / Settings (1-line builder)
 VesperUI:AttachSettingsTab(Window, "VesperDemo_Configs")
 
--- Select the signature Controls tab on launch
-Window:SelectTab(Controls)
-
-VesperUI:Notify({
-	Title = "Config Loaded",
-	Content = "Click the top Spark icon on the rail to collapse to floating rail mode!",
-	Type = "Info",
-	Duration = 4.5,
-})
+-- Focus Events tab on startup
+Window:SelectTab(Events)

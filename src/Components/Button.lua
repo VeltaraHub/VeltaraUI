@@ -1,5 +1,5 @@
 -- VesperUI :: Components/Button.lua
--- Tactile Liquid Glass Bento action card supporting Default, Primary, Danger, and Ghost variants.
+-- Crisp Midnight Slate action button row supporting Default, Primary, Danger, and Ghost variants.
 
 local Creator = require(script.Parent.Parent.Core.Creator)
 local Animator = require(script.Parent.Parent.Core.Animator)
@@ -32,7 +32,7 @@ function Button.Create(ctx: any, options: ButtonOptions)
 	local hoverToken = "SurfaceHover"
 	local strokeToken = "Stroke"
 	local titleToken = "Text"
-	local descToken = "TextSecondary"
+	local descToken = "TextMuted"
 	local isSolid = false
 
 	if variant == "Primary" then
@@ -64,46 +64,29 @@ function Button.Create(ctx: any, options: ButtonOptions)
 		Text = "",
 		ClipsDescendants = true,
 		ZIndex = 6,
-		Theme = if isSolid
-			then { BackgroundColor3 = bgToken }
-			else {
-				BackgroundColor3 = bgToken,
-				BackgroundTransparency = "CardAlpha",
-			},
+		Theme = { BackgroundColor3 = bgToken },
 		Parent = parentContainer,
 	}, {
-		Creator.Corner(16),
-		Creator.Padding(14, 16, 14, 16),
+		Creator.Corner(8),
+		Creator.Padding(11, 14, 11, 14),
 	})
 
-	local stroke = Creator.Stroke(strokeToken, 1, if isSolid then 0.5 else 0.25)
+	local stroke = Creator.Stroke(strokeToken, 1, if isSolid then 0.4 else 0)
 	stroke.Parent = btn
 
 	local leftOffset = 0
 	if options.Icon then
-		local iconBadge = Creator.New("Frame", {
-			Name = "IconCircle",
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 0, 0.5, 0),
-			Size = UDim2.fromOffset(30, 30),
-			BackgroundTransparency = if isSolid then 0.82 else 0,
-			ZIndex = 7,
-			Theme = { BackgroundColor3 = if isSolid then "TextOnAccent" else "AccentSoft" },
-			Parent = btn,
-		}, {
-			Creator.PillCorner(),
-		})
-		local ico = Icons.Create(options.Icon, 14, ThemeManager.Get(if isSolid then "TextOnAccent" else "Accent"), 8)
-		ico.AnchorPoint = Vector2.new(0.5, 0.5)
-		ico.Position = UDim2.fromScale(0.5, 0.5)
-		ico.Parent = iconBadge
-		leftOffset = 40
+		local ico = Icons.Create(options.Icon, 14, ThemeManager.Get(if isSolid then "TextOnAccent" else "TextSecondary"), 8)
+		ico.AnchorPoint = Vector2.new(0, 0.5)
+		ico.Position = UDim2.new(0, 0, 0.5, 0)
+		ico.Parent = btn
+		leftOffset = 22
 	end
 
 	local textWrap = Creator.New("Frame", {
 		Name = "TextWrap",
 		Position = UDim2.fromOffset(leftOffset, 0),
-		Size = UDim2.new(1, -leftOffset - 24, 0, 0),
+		Size = UDim2.new(1, -leftOffset - 22, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 7,
@@ -118,8 +101,8 @@ function Button.Create(ctx: any, options: ButtonOptions)
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		Text = titleText,
-		Font = Enum.Font.GothamBold,
-		TextSize = 14,
+		Font = Enum.Font.GothamMedium,
+		TextSize = 13,
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 7,
@@ -136,7 +119,7 @@ function Button.Create(ctx: any, options: ButtonOptions)
 		Font = Enum.Font.Gotham,
 		TextSize = 11,
 		TextWrapped = true,
-		TextTransparency = if isSolid then 0.18 else 0,
+		TextTransparency = if isSolid then 0.2 else 0,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Visible = hasDesc,
 		ZIndex = 7,
@@ -144,7 +127,7 @@ function Button.Create(ctx: any, options: ButtonOptions)
 		Parent = textWrap,
 	})
 
-	local arrow = Icons.Create("chevron-right", 12, ThemeManager.Get(if isSolid then "TextOnAccent" else "TextMuted"), 8)
+	local arrow = Icons.Create("chevron-right", 11, ThemeManager.Get(if isSolid then "TextOnAccent" else "TextMuted"), 8)
 	arrow.AnchorPoint = Vector2.new(1, 0.5)
 	arrow.Position = UDim2.new(1, 0, 0.5, 0)
 	arrow.Parent = btn
@@ -152,10 +135,10 @@ function Button.Create(ctx: any, options: ButtonOptions)
 	local lockOverlay = Creator.New("Frame", {
 		Name = "LockOverlay",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 0.5,
+		BackgroundTransparency = 0.55,
 		Visible = locked,
 		ZIndex = 12,
-		Theme = { BackgroundColor3 = "Glass" },
+		Theme = { BackgroundColor3 = "Canvas" },
 		Parent = btn,
 	})
 
@@ -165,14 +148,14 @@ function Button.Create(ctx: any, options: ButtonOptions)
 		end
 		Animator.Tween(btn, { BackgroundColor3 = ThemeManager.Get(hoverToken) }, "Snappy")
 		if not isSolid then
-			Animator.Tween(stroke, { Color = ThemeManager.Get("Accent"), Transparency = 0.55 }, "Snappy")
+			Animator.Tween(stroke, { Color = ThemeManager.Get("StrokeStrong") }, "Snappy")
 		end
 		Animator.Tween(arrow, { Position = UDim2.new(1, 3, 0.5, 0) }, "Snappy")
 	end)
 
 	btn.MouseLeave:Connect(function()
 		Animator.Tween(btn, { BackgroundColor3 = ThemeManager.Get(bgToken) }, "Snappy")
-		Animator.Tween(stroke, { Color = ThemeManager.Get(strokeToken), Transparency = if isSolid then 0.5 else 0.25 }, "Snappy")
+		Animator.Tween(stroke, { Color = ThemeManager.Get(strokeToken) }, "Snappy")
 		Animator.Tween(arrow, { Position = UDim2.new(1, 0, 0.5, 0) }, "Snappy")
 	end)
 
@@ -182,7 +165,7 @@ function Button.Create(ctx: any, options: ButtonOptions)
 		end
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			Animator.Ripple(btn, ThemeManager.Get(if isSolid then "TextOnAccent" else "Accent"), Vector2.new(input.Position.X, input.Position.Y))
-			Animator.PressBounce(btn, 0.98)
+			Animator.PressBounce(btn, 0.985)
 		end
 	end)
 

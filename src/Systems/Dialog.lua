@@ -47,20 +47,20 @@ function Dialog.Show(parent: Instance, options: DialogOptions)
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.new(0, 396, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 0.01,
 		ZIndex = 152,
 		Theme = {
-			BackgroundColor3 = "SurfaceElevated",
-			BackgroundTransparency = "CardAlpha",
+			BackgroundColor3 = "Section",
 		},
 		Parent = overlay,
 	}, {
-		Creator.Corner(20),
-		Creator.GlassRim(1.3),
-		Creator.Padding(22, 24, 22, 24),
+		Creator.Corner(12),
+		Creator.Stroke("StrokeStrong", 1, 0.1),
+		Creator.Padding(20, 22, 20, 22),
 		Creator.List(14),
 	})
 
-	Creator.AmbientShadow(modal, 20)
+	Creator.AmbientShadow(modal, 12)
 
 	local modalScale = Creator.New("UIScale", {
 		Scale = 0.9,
@@ -222,8 +222,8 @@ function Dialog.Show(parent: Instance, options: DialogOptions)
 			},
 			Parent = actions,
 		}, {
-			Creator.PillCorner(),
-			Creator.Padding(0, 18, 0, 18),
+			Creator.Corner(8),
+			Creator.Padding(0, 16, 0, 16),
 		})
 
 		if strokeToken then

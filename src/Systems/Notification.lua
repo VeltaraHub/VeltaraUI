@@ -78,16 +78,16 @@ function Notification:Notify(rawOptions: NotifyOptions)
 		Position = UDim2.fromOffset(32, 0),
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 0.02,
 		ClipsDescendants = true,
 		ZIndex = 121,
 		Theme = {
-			BackgroundColor3 = "SurfaceElevated",
-			BackgroundTransparency = "RailAlpha",
+			BackgroundColor3 = "Section",
 		},
 		Parent = wrapper,
 	}, {
-		Creator.Corner(15),
-		Creator.GlassRim(1.2),
+		Creator.Corner(10),
+		Creator.Stroke("StrokeStrong", 1, 0.1),
 	})
 
 	local cardScale = Creator.New("UIScale", {
