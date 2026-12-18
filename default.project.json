@@ -1,0 +1,12 @@
+{
+  "name": "VesperUI",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "VesperUI": {
+        "$path": "src"
+      }
+    }
+  }
+}
